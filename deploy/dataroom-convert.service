@@ -1,0 +1,62 @@
+[Unit]
+Description=Surge data room document service (turns Office files, text and images into PDF, reads scanned pages and leaked pictures; no network)
+After=local-fs.target
+
+# The API drops each file into /srv/dataroom/var/convert and waits (dataroom/convert.py).
+# Inside this service that folder is /spool and it is the only thing it can write. It runs as
+# its own user, with no network at all, and /srv (the app, its .env and the encrypted store),
+# /home, /root and the database socket do not exist for it. The code is mounted read-only.
+# OCR of scanned pages (OCRmyPDF and Tesseract, sent by the worker's "ocr" jobs, only for versions
+# that passed the gate) runs here too, in its own pool (VDR_OCR_WORKERS) next to the check and
+# convert pools, so a long scan never holds up an upload. Without Tesseract those jobs fail at once
+# and the pages are left unread until it is installed.
+# A leaked picture handed in for "Trace a leak" is decoded and read by Tesseract here too, once, for
+# its numbers and its words (dataroom/ocr.py, in the check pool); Tesseract and its English model
+# come from /usr (apt: tesseract-ocr).
+
+[Service]
+User=dataroom-convert
+Group=dataroom-convert
+UMask=0027
+WorkingDirectory=/opt/dataroom/backend
+Environment=VDR_CONVERT_DIR=/spool VDR_CONVERT_WORKERS=2 VDR_CONVERT_CHECKERS=2 VDR_OCR_WORKERS=1 LANG=C.UTF-8 HOME=/spool
+ExecStart=/opt/dataroom/backend/.venv/bin/python -m dataroom.convert /spool
+Restart=always
+RestartSec=3
+
+TemporaryFileSystem=/srv:ro /opt:ro /var/lib:ro
+BindPaths=/srv/dataroom/var/convert:/spool
+BindReadOnlyPaths=/srv/dataroom/backend:/opt/dataroom/backend
+# Neither the database nor the virus scanner: this service reads untrusted files, and with clamd's
+# socket in reach a bad file could tie the scanner up for everyone.
+InaccessiblePaths=-/run/postgresql -/var/run/postgresql -/run/clamav -/var/run/clamav
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+
+# One office file at a time per worker, two workers, plus one OCR page at a time (Tesseract with one
+# thread); a hostile file can use at most this much.
+MemoryMax=1536M
+CPUQuota=200%
+TasksMax=128
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

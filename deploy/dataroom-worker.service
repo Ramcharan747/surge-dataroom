@@ -1,0 +1,35 @@
+[Unit]
+Description=Surge data room job pools (scan, check, convert, marks, ocr, index; dataroom/jobs.py)
+After=network.target postgresql@16-dataroom.service clamav-daemon.service dataroom-convert.service
+Wants=clamav-daemon.service
+
+[Service]
+User=dataroom
+Group=dataroom
+WorkingDirectory=/srv/dataroom/backend
+EnvironmentFile=/srv/dataroom/.env
+# VDR_RAM_BUDGET: MB the workers together may use (the slice's MemoryMax less room for the supervisor).
+# VDR_POOLS overrides pool sizes, e.g. "marks=2,ocr=0:6" (workers or workers:max).
+Environment=XDG_CACHE_HOME=/srv/dataroom/var/cache HOME=/srv/dataroom/var VDR_RAM_BUDGET=3072 VDR_CLAMD_SOCKET=/run/clamav/clamd.ctl
+ExecStart=/srv/dataroom/backend/.venv/bin/python -m dataroom.jobs
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+# Its own cgroup to divide: one cgroup per worker, each with memory.max set to its pool's cap.
+Slice=dataroom-jobs.slice
+Delegate=memory cpu
+# Low priority, so uploads never starve the API or the database.
+Nice=10
+CPUQuota=300%
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dataroom/var
+# The scan stage and the rescans connect to clamd's socket (660, group clamav). Nothing else needed:
+# ProtectSystem=strict does not stop connecting to a socket under /run.
+SupplementaryGroups=clamav
+
+[Install]
+WantedBy=multi-user.target

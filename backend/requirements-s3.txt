@@ -1,0 +1,10 @@
+# S3-compatible object storage for originals (dataroom/storage.py S3Store, dataroom/storemove.py; docs/CAPACITY.md).
+# Only needed when VDR_STORE=s3. Installed with --no-deps (scripts/deploy.sh), so this list is the whole set:
+# every version here was installed and tested on the server's Python 3.12 (23 Nov 2026), with six 1.17.0 from
+# requirements.txt. Each release is more than two weeks old.
+boto3==1.43.126           # Apache-2.0
+botocore==1.43.126        # Apache-2.0
+s3transfer==0.19.3        # Apache-2.0
+jmespath==1.1.0           # MIT
+python-dateutil==2.9.0.post0   # Apache-2.0 / BSD-3-Clause (botocore needs < 3)
+urllib3==2.8.0            # MIT

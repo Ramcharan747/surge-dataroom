@@ -1,0 +1,75 @@
+/* The Redact panel (Package H) and the viewer toolbar's Tools menu. From the approved prototype
+   design/prototypes/branches.html (screens 3 and 4) and Figma frames B4, B5: Surge navy, sky and slate only,
+   Noto Sans, the 22/15/14/13/12 scale, no pills or banners, 44 px hit areas. */
+.rpanel .lab{font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}
+.rpanel .meta{font-size:12px;line-height:16px;color:var(--muted)}
+.rpanel .rhead{display:flex;align-items:center;gap:8px;padding:16px 16px 0;margin:0}
+.rpanel .rscroll{padding:12px 16px 16px}
+.rpanel .rfoot{align-items:center}
+.rpanel .rfind{margin-top:12px}
+.savewrap{position:relative}
+.savefld{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);transition:background-color .1s,border-color .1s;text-align:left}
+.savefld:hover,.savefld.open{border-color:var(--line-h, #c9cfdb);background:var(--sunk, #f7f8fa)}
+.savefld .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.savefld .t>span{font-size:13px;line-height:18px;font-weight:500}
+.savefld .t small{font-size:12px;line-height:16px;color:var(--muted)}
+.savefld svg{color:var(--muted)}
+.rscrim{position:fixed;inset:0;z-index:30}
+.rpanel .menu{position:absolute;z-index:31;left:-12px;right:-12px;top:calc(100% + 6px);max-height:min(70vh,520px);overflow:auto}
+.rpanel .menu .mi{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:44px;padding:6px 10px;border-radius:4px;font-size:13px;color:var(--ink);text-align:left}
+.rpanel .menu .mi:hover,.rpanel .menu .mi.kb{background:var(--hover)}
+.rpanel .menu .mi.cur{background:var(--sel)}
+.rpanel .menu .mi.cur .mt>span{font-weight:600}
+.rpanel .menu .mi .mt{display:flex;flex-direction:column;min-width:0;flex:1}
+.rpanel .menu .mi .mt>span{font-size:13px;line-height:18px}
+.rpanel .menu .mi .mt small{margin:0;padding:0;font-size:12px;line-height:16px;color:var(--muted)}
+.rpanel .menu .mi>svg:last-child:not(:first-child){color:var(--ink)}
+.rmh{padding:8px 10px 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}
+.picker{background:var(--sunk, #f7f8fa);border-radius:var(--r2);padding:12px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.pfld{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);position:relative}
+.pfld:focus-within{border-color:var(--focus, var(--sky))}
+.pfld input{flex:1;min-width:80px;height:32px;border:0;background:none;font-size:13px;outline:0}
+.pfld .menu{left:-1px;right:-1px;top:calc(100% + 4px)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;max-width:100%;padding:0 4px 0 8px;border-radius:4px;background:var(--sel);font-size:13px}
+.chip button{display:grid;place-items:center;color:var(--muted);width:24px;height:24px}
+.fld0{display:flex;flex-direction:column;gap:4px}
+.fld0 .inp{width:100%}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:var(--r);width:100%;text-align:left;color:var(--ink)}
+.opt:hover{background:var(--hover)}
+.opt.on{background:var(--sel)}
+.opt .rd{width:16px;height:16px;border-radius:50%;border:1px solid var(--line-h, #c9cfdb);background:var(--surface);flex:none;transition:border-width .12s}
+.opt.on .rd{border:5px solid var(--navy-2)}
+.opt .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.opt .t>span{font-size:13px;line-height:18px;font-weight:500}
+.opt .t small{font-size:12px;line-height:16px;color:var(--muted)}
+.rpanel .sec{padding:4px 0 12px;border-bottom:1px solid var(--line-2);margin-bottom:12px}
+.rpanel .sec:last-child{border-bottom:0}
+.rpanel .sec.off .mrow{color:var(--muted)}
+.rpanel .lgh{display:flex;align-items:center;gap:8px;height:36px;font-size:13px}
+.rpanel .lgh b{font-weight:600}
+.rpanel .mrow{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;padding:0 4px;border-radius:4px}
+.rpanel .mrow .sw{width:14px;height:8px;background:var(--navy-2);flex:none}
+.rpanel .mrow .sw.p{background:transparent;outline:1.5px dashed var(--navy-2)}
+.rpanel .mrow .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;color:inherit}
+.rpanel .mrow svg{color:var(--muted);flex:none}
+.rpanel .mrow .x{display:grid;place-items:center;width:28px;height:28px;border-radius:4px;color:var(--faint)}
+.rpanel .mrow .x:hover{background:var(--hover);color:var(--ink)}
+.rreason{border:0;background:none;color:var(--muted);font-size:12px;max-width:112px;min-height:28px;cursor:pointer}
+.rcheck .mrow{align-items:flex-start;padding-top:6px;padding-bottom:6px;min-height:0}
+.rcheck .mrow .w{white-space:normal}
+/* a mark not saved yet: dashed (prototype .m.pend) */
+.rbox.pend{background:rgba(8,20,47,.28);outline:1.5px dashed var(--navy-2);outline-offset:1px}
+.rbox.pend.found{outline:1.5px dashed var(--navy-2)}
+/* toolbar: Comments as an icon with its count; Tools holds Redact, Compare and Reading */
+.vbar .cmb .n{margin-left:2px}
+.vbar .tools svg:last-child{color:var(--muted)}
+:root[data-theme=dark] .opt.on .rd{border-color:var(--sky)}
+:root[data-theme=dark] .rpanel .mrow .sw{background:#c9d2e6}
+:root[data-theme=dark] .rpanel .mrow .sw.p{background:transparent;outline-color:#c9d2e6}
+/* the bar's buttons draw at 28 px and take clicks over 44 px: the bar is 48 px tall, so the hit areas never meet it or each other */
+.vbar .btn{position:relative}
+.vbar .btn::after{content:"";position:absolute;inset:-8px -4px}
+/* Ram, 17 Nov: at 1280 the bar was crowded. Edit and Download keep their icons and lose their words when the viewer
+   is narrower than 1240 (the kit's fold width); Share keeps its word down to 1000 */
+@container (max-width:1240px){.vbar .lbf{display:none}}
+.vbar .upd{margin-left:0}

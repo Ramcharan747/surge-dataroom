@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Surge Data Rooms</title>
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1430" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Data Room" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="preload" href="/fonts/noto-sans-v42h-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>try{var d=document.documentElement;d.dataset.theme=localStorage.getItem("vdr:theme")||"";d.dataset.boot=localStorage.getItem("vdr:in")?"in":"out";var n=localStorage.getItem("vdr:nav");d.dataset.nav=(n?n==="1":innerWidth>=1280)?"open":""}catch(e){}</script>
+    <style>
+      /* The first frame, drawn before the app's script arrives. It matches the app's own frame, so
+         nothing moves when the app takes over. */
+      html,body{margin:0;height:100%;background:#f4f5f8}
+      #boot{position:fixed;inset:0;display:grid;grid-template-columns:64px 1fr;grid-template-rows:40px 1fr}
+      html[data-nav=open] #boot{grid-template-columns:240px 1fr}
+      #boot .s{grid-row:1/-1;background:#0a0f21}
+      #boot .p{background:#fff;border-top:1px solid #e2e5ec;padding:56px 32px;display:flex;flex-direction:column;align-items:center;gap:14px}
+      #boot b{display:block;height:10px;width:min(560px,80%);border-radius:4px;background:linear-gradient(90deg,#eceef3 0%,#f2f4f8 45%,#eceef3 90%);background-size:300% 100%;animation:bshim 1.4s ease-in-out infinite}
+      #boot b.t{height:16px;width:min(240px,50%);margin-bottom:10px}
+      #boot b.h{width:min(380px,60%)}
+      @keyframes bshim{from{background-position:100% 0}to{background-position:0 0}}
+      @media (prefers-reduced-motion:reduce){#boot b{animation:none}}
+      html[data-theme=dark],html[data-theme=dark] body{background:#070b18}
+      html[data-theme=dark] #boot .p{background:#0d1430;border-color:#1e2848}
+      html[data-theme=dark] #boot b{background:linear-gradient(90deg,#18213f 0%,#131d3e 45%,#18213f 90%);background-size:300% 100%}
+      #boot .tb{display:none}
+      /* phone: no rail; the nav bar, a large title and the tab bar (docs/PHONE.md section 14) */
+      @media (max-width:760px){
+        html,body,#boot{background:#fff}
+        html[data-theme=dark] #boot{background:#0d1430}
+        #boot{grid-template-columns:1fr;grid-template-rows:calc(44px + env(safe-area-inset-top)) 1fr calc(49px + env(safe-area-inset-bottom))}
+        #boot .s{display:none}
+        #boot .p{border-top:0;padding:4px 16px;align-items:flex-start;gap:18px}
+        #boot b{width:100%}
+        #boot b.t{height:24px;width:55%;margin-bottom:12px}
+        #boot b.h{width:70%}
+        #boot .tb{display:block;background:#fff;box-shadow:0 -1px 0 #e2e5ec}
+        html[data-theme=dark] #boot .tb{background:#0d1430;box-shadow:0 -1px 0 #1e2848}
+      }
+      html[data-boot=out],html[data-boot=out] body{background:#0a0f21}
+      html[data-boot=out] #boot{display:none}
+    </style>
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true"><div class="s"></div><div></div><div class="p"><b class="t"></b><b></b><b class="h"></b><b></b><b class="h"></b></div><div class="tb"></div></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

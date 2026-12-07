@@ -1,0 +1,52 @@
+/* Per-file sharing and file-type icons (Share.tsx). Uses the tokens and type scale in styles.css. */
+
+/* file types: icon ink and a pale wash from the category colours */
+.ft-pdf{--ci:var(--c4);--cb:var(--c4b)}
+.ft-word{--ci:var(--c0);--cb:var(--c0b)}
+.ft-excel{--ci:var(--c2);--cb:var(--c2b)}
+.ft-slides{--ci:var(--c3);--cb:var(--c3b)}
+.ft-image{--ci:var(--c6);--cb:var(--c6b)}
+.ft-text{--ci:var(--c7);--cb:var(--c7b)}
+.fic[class*="ft-"]{color:var(--ci)}
+.arow .fic[class*="ft-"]{background:var(--cb);color:var(--ci)}
+
+/* a file with its own sharing, next to its name in the list */
+.shr{display:inline-flex;align-items:center;color:var(--muted);margin-left:6px}
+
+.shsum .who{align-items:flex-start}
+.shsum .t>span{display:block;font-weight:500}
+
+/* Share dialog, laid out like Google Drive's. Type scale: 22/600 title, 15/600 section, 14 body, 13 supporting, 12/500 labels. */
+.modal.shd{width:min(100%,560px)}
+.modal.shd header{padding:20px 24px 8px;gap:6px}
+.modal.shd header h2{font-size:22px;line-height:28px;font-weight:600;min-width:0}
+.modal.shd header .back svg{transform:rotate(180deg)}
+.modal.shd footer{border-top:0;padding:8px 24px 20px}
+.share{display:flex;flex-direction:column;font-size:14px}
+.shfind{position:relative;margin-top:4px}
+.shfind .inp{width:100%;height:44px;padding:0 14px}
+.shmenu{position:absolute;left:0;right:0;top:48px;z-index:5;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 0;max-height:280px;overflow:auto}
+.shopt2{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;text-align:left;background:none;border:0;cursor:pointer;font:inherit;color:inherit}
+.shopt2:hover{background:var(--sunk)}
+.shnone{padding:8px 14px;color:var(--muted);font-size:13px}
+.shh{font-size:15px;line-height:22px;font-weight:600;margin:20px 0 6px;color:var(--ink)}
+.shrow{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}
+.shrow .t,.shopt2 .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.shrow .t>span,.shopt2 .t>span{font-size:14px;line-height:20px}
+.shrow small,.shopt2 small{color:var(--muted);font-size:13px;line-height:18px}
+.shrow.off .t>span{color:var(--muted)}
+.shrow .av,.shopt2 .av,.shav{width:32px;height:32px;font-size:12px}
+.shav{border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sunk);color:var(--muted)}
+.shav.g{background:var(--sel);color:var(--ink-2)}
+.shown{color:var(--muted);font-size:14px;padding-right:8px}
+.shrole{height:32px;font-size:14px;width:auto}
+.shrole:hover,.shrole:focus{background-color:var(--sunk);outline:none}
+.shrole.l{font-weight:500;margin-left:-6px;align-self:flex-start}
+.shrow .inp.sm{width:150px}
+.shall{align-self:flex-start;margin-top:6px;font-size:13px}
+.shlist{margin-top:4px}
+.shopt{display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer;font-size:14px;line-height:20px}
+.shopt>input{margin:3px 0 0}
+.shopt>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.shopt small{color:var(--muted);font-size:13px;line-height:18px}
+.shopt .inp.sm{width:160px}

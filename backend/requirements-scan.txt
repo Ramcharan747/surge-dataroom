@@ -1,0 +1,12 @@
+# The upload scanner's second engine and macro reader (docs/SCANNER.md). Installed with --no-deps
+# (scripts/deploy.sh), so this list is the whole set: every version here was installed and tested on the
+# server's Python 3.12, with cryptography 50.0.2 from requirements.txt.
+# yara-python ships libyara inside its manylinux wheel, so no apt package is needed.
+# Left out on purpose: pcodedmp (GPL-3.0; olevba imports it only to compare VBA p-code with the source and
+# goes on without it) and easygui (only oletools' desktop tools use it). See docs/DECISIONS.md.
+yara-python==4.5.4        # Apache-2.0 (YARA itself BSD-3-Clause)
+oletools==0.60.2          # BSD-2-Clause: olevba (VBA, XLM, autoexec and suspicious keywords)
+olefile==0.47             # BSD-2-Clause, for oletools
+msoffcrypto-tool==6.1.0   # MIT: tells a password-protected .doc/.xls/.ppt apart; uses cryptography
+pyparsing==3.3.3          # MIT, for oletools
+colorclass==2.2.2         # MIT, for oletools

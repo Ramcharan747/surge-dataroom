@@ -1,0 +1,8 @@
+# Settings to set in /etc/clamav/freshclam.conf. freshclam runs as its own service
+# (clamav-freshclam), with network, and only writes /var/lib/clamav.
+DatabaseOwner clamav
+DatabaseMirror database.clamav.net
+# Twelve checks a day (every two hours). ClamAV asks for no more than once an hour.
+Checks 12
+# Tell clamd to load new signatures as soon as they arrive.
+NotifyClamd /etc/clamav/clamd.conf

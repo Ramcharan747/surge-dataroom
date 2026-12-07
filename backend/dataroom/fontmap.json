@@ -1,0 +1,37 @@
+{
+  "about": "Plan section 14.6, step 1: proprietary and base-14 font names to open fonts made to the same widths, first one the library has wins. Keys are compared without case, spaces or punctuation. class_default: what a font of that class is written in when nothing else matches. Grows from what the engine meets; each new row is checked once against the real widths before it is trusted.",
+  "map": {
+    "Calibri": ["Carlito"],
+    "Cambria": ["Caladea"],
+    "Arial": ["Liberation Sans", "Arimo"],
+    "ArialMT": ["Liberation Sans", "Arimo"],
+    "Helvetica": ["Liberation Sans", "Arimo"],
+    "HelveticaNeue": ["Liberation Sans", "Arimo"],
+    "Arial Narrow": ["Liberation Sans Narrow"],
+    "ArialNarrow": ["Liberation Sans Narrow"],
+    "Times New Roman": ["Liberation Serif", "Tinos"],
+    "TimesNewRoman": ["Liberation Serif", "Tinos"],
+    "TimesNewRomanPS": ["Liberation Serif", "Tinos"],
+    "Times": ["Liberation Serif", "Tinos"],
+    "Times-Roman": ["Liberation Serif", "Tinos"],
+    "Courier New": ["Liberation Mono", "Cousine"],
+    "CourierNew": ["Liberation Mono", "Cousine"],
+    "Courier": ["Liberation Mono", "Cousine"],
+    "Georgia": ["Gelasio"],
+    "Segoe UI": ["Selawik"],
+    "SegoeUI": ["Selawik"],
+    "Liberation Sans": ["Arimo"],
+    "Liberation Serif": ["Tinos"],
+    "Liberation Mono": ["Cousine"],
+    "Arimo": ["Liberation Sans"],
+    "Tinos": ["Liberation Serif"],
+    "Cousine": ["Liberation Mono"],
+    "Symbol": ["DejaVu Sans"],
+    "ZapfDingbats": ["DejaVu Sans"]
+  },
+  "class_default": {
+    "sans": ["Liberation Sans", "Arimo", "Carlito", "DejaVu Sans"],
+    "serif": ["Liberation Serif", "Tinos", "Caladea", "DejaVu Serif"],
+    "mono": ["Liberation Mono", "Cousine", "DejaVu Sans Mono"]
+  }
+}

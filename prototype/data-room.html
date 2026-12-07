@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surge Data Rooms (prototype)</title>
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --sunk:#f9fafb; --line:#e7e9ee; --line-2:#f0f1f4;
+  --ink:#0e1220; --ink-2:#384055; --muted:#687085; --faint:#9aa1b1;
+  --accent:#2f5bea; --accent-2:#edf1fe; --accent-3:#d9e2fd; --accent-ink:#1c3fb8;
+  --red:#c4321c; --red-2:#fdefec; --red-3:#f9d4cc; --amber:#9a5a00; --amber-2:#fff4dd; --amber-3:#f5dfae;
+  --green:#12734f; --green-2:#e8f6ef; --violet:#6b3fc4;
+  --desk:#eceef2;
+  --shadow:0 1px 2px rgba(14,18,32,.05),0 10px 28px rgba(14,18,32,.10),0 28px 56px -16px rgba(14,18,32,.14);
+  --pop:0 1px 2px rgba(14,18,32,.06),0 8px 24px rgba(14,18,32,.12);
+}
+:root[data-theme=dark]{
+  --bg:#0f1116; --surface:#171a21; --sunk:#1c2029; --line:#272c38; --line-2:#20242e;
+  --ink:#eceef4; --ink-2:#c3c8d6; --muted:#8e96a8; --faint:#646c7e;
+  --accent:#6f8dff; --accent-2:#1b2444; --accent-3:#27335e; --accent-ink:#a9bbff;
+  --red:#ff8672; --red-2:#3a1c17; --red-3:#55261e; --amber:#f0b354; --amber-2:#35280f; --amber-3:#4d3a14;
+  --green:#5fd3a2; --green-2:#12301f; --violet:#b294f5;
+  --desk:#0b0d11;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5);
+  --pop:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+input,select,textarea{outline:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
+svg.i{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:13px;height:13px}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
+.mute{color:var(--muted)} .faint{color:var(--faint)}
+.grow{flex:1;min-width:0}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--muted);background:var(--surface)}
+
+/* shell */
+#app{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh}
+#banner{grid-column:1/-1}
+.banner{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:var(--amber-2);color:var(--amber);border-bottom:1px solid var(--amber-3);font-weight:500}
+.banner b{font-weight:650}
+.banner .btn{height:26px;margin-left:auto}
+#sb{display:flex;flex-direction:column;min-height:0;padding:12px 10px 10px;gap:2px}
+#mainw{display:flex;flex-direction:column;min-width:0;min-height:0}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 8px 12px}
+.brand .mk{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:12px}
+.brand b{font-weight:650;letter-spacing:-.01em}
+.brand span{color:var(--muted)}
+.sbsearch{display:flex;align-items:center;gap:8px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--faint);margin:0 0 10px;width:100%}
+.sbsearch:hover{border-color:var(--faint)}
+.sbsearch kbd{margin-left:auto}
+.nav{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px;border-radius:7px;color:var(--ink-2);width:100%;font-weight:500}
+.nav:hover{background:var(--line-2)}
+.nav.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(14,18,32,.04)}
+.nav .ct{margin-left:auto;font-size:11px;font-weight:650;color:var(--amber);background:var(--amber-2);border-radius:5px;padding:0 5px}
+.nav .st{width:7px;height:7px;border-radius:50%;background:var(--green);margin:0 4px}
+.nav .st.inv{background:var(--violet)} .nav .st.cl{background:var(--faint)}
+.sbh{display:flex;align-items:center;padding:14px 8px 4px;font-size:11px;font-weight:650;color:var(--faint);letter-spacing:.03em;text-transform:uppercase}
+.sbh button{margin-left:auto;color:var(--muted);display:grid;place-items:center;width:20px;height:20px;border-radius:5px}
+.sbh button:hover{background:var(--line-2);color:var(--ink)}
+.sbfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.sess{display:flex;align-items:center;gap:7px;padding:0 8px;font-size:12px;color:var(--muted)}
+.sess button{margin-left:auto;color:var(--accent-ink);font-weight:550}
+.me{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;width:100%}
+.me:hover{background:var(--line-2)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--accent-2);color:var(--accent-ink);display:grid;place-items:center;font-size:10.5px;font-weight:650;flex:none}
+.av.sm{width:20px;height:20px;font-size:9px}
+.av.o1{background:#e7f3ee;color:#12734f}.av.o2{background:#f3ecfd;color:#6b3fc4}.av.o3{background:#fff1e0;color:#9a5a00}.av.o4{background:#fdecef;color:#b3264a}
+:root[data-theme=dark] .av.o1{background:#12301f;color:#5fd3a2}:root[data-theme=dark] .av.o2{background:#2a1f47;color:#b294f5}:root[data-theme=dark] .av.o3{background:#35280f;color:#f0b354}:root[data-theme=dark] .av.o4{background:#3a1a24;color:#ff8fa8}
+.me .t{line-height:1.25;min-width:0}.me .t small{display:block;color:var(--muted);font-size:11.5px}
+
+/* tabs */
+#tabs{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 10px 0 0;flex:none}
+.tab{display:flex;align-items:center;gap:7px;height:32px;padding:0 8px 0 11px;border-radius:9px 9px 0 0;color:var(--muted);max-width:230px;min-width:0;font-weight:500;border:1px solid transparent;border-bottom:0;position:relative}
+.tab:hover{background:var(--line-2);color:var(--ink-2)}
+.tab.on{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--surface)}
+.tab.sp{color:var(--accent-ink)}
+.tab .cl{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;color:var(--faint);flex:none}
+.tab .cl:hover{background:var(--line);color:var(--ink)}
+.tab.main{padding-right:12px}
+.tabr{margin-left:auto;display:flex;gap:6px;align-self:center}
+#stage{flex:1;min-height:0;display:flex;background:var(--surface);border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:12px 0 0 0;overflow:hidden}
+.pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+#paneB{border-left:1px solid var(--line)}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.dark:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--line-2)}
+.btn.on{background:var(--accent-2);border-color:var(--accent-3);color:var(--accent-ink)}
+.btn.sm{height:26px;padding:0 9px;border-radius:7px;font-size:12.5px}
+.btn.ic{width:30px;padding:0;justify-content:center}
+.btn.sm.ic{width:26px}
+.btn.danger{color:var(--red)}
+.link{color:var(--accent-ink);font-weight:550}
+.link:hover{text-decoration:underline}
+.inp{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface);min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+select.inp{padding-right:6px}
+select.cell{height:26px;border:1px solid transparent;border-radius:6px;background:none;padding:0 2px;color:var(--ink-2);max-width:100%}
+select.cell:hover{border-color:var(--line);background:var(--surface)}
+.find{display:flex;align-items:center;gap:8px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--faint);background:var(--sunk)}
+.find input{border:0;background:none;flex:1;color:var(--ink);min-width:0;width:140px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:550;white-space:nowrap;background:var(--line-2);color:var(--ink-2)}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pill.g{background:var(--green-2);color:var(--green)} .pill.a{background:var(--amber-2);color:var(--amber)}
+.pill.r{background:var(--red-2);color:var(--red)} .pill.b{background:var(--accent-2);color:var(--accent-ink)}
+.spin{width:10px;height:10px;border-radius:50%;border:1.6px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:inline-flex;background:var(--line-2);border-radius:8px;padding:2px;gap:2px}
+.seg button{height:26px;padding:0 10px;border-radius:6px;color:var(--muted);font-weight:500;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(14,18,32,.12)}
+
+/* room header */
+.rh{display:flex;align-items:center;gap:10px;padding:14px 20px 0;flex:none}
+.rh h1{font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0}
+.rh .sub{color:var(--muted);margin-left:2px}
+.rtabs{display:flex;gap:18px;padding:8px 20px 0;border-bottom:1px solid var(--line);flex:none}
+.rtabs button{padding:6px 0 9px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
+.rtabs button:hover{color:var(--ink)}
+.rtabs button.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.rtabs .n{font-size:11px;background:var(--line-2);border-radius:5px;padding:0 5px;color:var(--muted)}
+.portal{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;border:1px dashed var(--line);color:var(--muted);font-size:12px}
+.rbody{flex:1;min-height:0;display:flex}
+.scroll{overflow:auto;min-height:0}
+
+/* files */
+.tree{width:204px;flex:none;border-right:1px solid var(--line);padding:10px 8px;overflow:auto}
+.fold{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:7px;width:100%;color:var(--ink-2)}
+.fold:hover{background:var(--sunk)}
+.fold.on{background:var(--accent-2);color:var(--accent-ink);font-weight:600}
+.fold.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.fold .c{margin-left:auto;font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:5px}
+.fold.on .c{color:var(--accent-ink)}
+.list{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;container-type:inline-size}
+@container (max-width:860px){.c-sz{display:none}}
+@container (max-width:700px){.c-op{display:none}}
+.ltools{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px 0 16px;border-bottom:1px solid var(--line);flex:none}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--muted);min-width:0}
+.crumb b{color:var(--ink);font-weight:600}
+table.ft{width:100%;border-collapse:collapse;table-layout:fixed}
+.ft th{position:sticky;top:0;background:var(--surface);z-index:1;text-align:left;font-size:11.5px;font-weight:550;color:var(--muted);height:32px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+.ft th.s{cursor:pointer}.ft th.s:hover{color:var(--ink)}
+.ft td{height:40px;padding:0 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft tr.row{cursor:default}
+.ft tr.row:hover td{background:var(--sunk)}
+.ft tr.row.sel td{background:var(--accent-2)}
+.ft tr.row.cur td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+.ft td.ck,.ft th.ck{width:36px;padding:0 0 0 14px}
+.ft input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);margin:0;vertical-align:middle;opacity:0}
+.ft tr:hover input[type=checkbox],.ft tr.sel input[type=checkbox],.ft.any input[type=checkbox]{opacity:1}
+.fn{display:flex;align-items:center;gap:9px;min-width:0}
+.fn .nm{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.fn .ix{color:var(--faint);font-variant-numeric:tabular-nums;width:26px;flex:none}
+.fic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none;background:var(--line-2);color:var(--muted)}
+.fic.pdf{background:var(--red-2);color:var(--red)} .fic.xlsx{background:var(--green-2);color:var(--green)} .fic.img{background:#f3ecfd;color:var(--violet)}
+:root[data-theme=dark] .fic.img{background:#2a1f47}
+.tag{font-size:10.5px;font-weight:650;border-radius:4px;padding:0 5px;background:var(--accent-2);color:var(--accent-ink);flex:none}
+.tag.v{background:var(--line-2);color:var(--muted)}
+.gdots{display:flex;gap:4px;align-items:center}
+.gd{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--line-2);color:var(--ink-2)}
+.gd.none{color:var(--faint);background:none;padding-left:0;font-weight:500}
+.bulk{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--surface);border-radius:11px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);z-index:3;white-space:nowrap}
+.bulk b{margin-right:8px;font-weight:600}
+.bulk button{height:28px;padding:0 10px;border-radius:7px;display:flex;align-items:center;gap:6px;font-weight:500;opacity:.92}
+.bulk button:hover{background:rgba(127,127,127,.28);opacity:1}
+.dropz{position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent-2) 88%,transparent);display:none;place-items:center;text-align:center;color:var(--accent-ink);z-index:4;pointer-events:none}
+.list.drag .dropz{display:grid}
+.dropz b{display:block;font-size:15px;font-weight:650;margin-bottom:2px}
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-bottom:4px}
+
+/* inspector */
+.insp{width:300px;flex:none;border-left:1px solid var(--line);overflow:auto;padding:16px 16px 28px}
+.insp h3{font-size:14px;font-weight:650;margin:0;letter-spacing:-.01em;word-break:break-word}
+.insp .meta{color:var(--muted);margin:2px 0 12px}
+.sec{padding:12px 0 2px;border-top:1px solid var(--line-2);margin-top:12px}
+.sec>h4{font-size:11px;font-weight:650;color:var(--faint);letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px;display:flex;align-items:center}
+.sec>h4 .link{margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px}
+.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:5px 8px;align-items:center}
+.kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:3px 0;color:var(--ink-2)}
+.chk svg{margin-top:2px;color:var(--green)}
+.chk.w svg{color:var(--amber)} .chk.bad svg{color:var(--red)} .chk.run{color:var(--muted)} .chk.todo{color:var(--faint)}
+.chk.todo svg{color:var(--faint)}
+.chk small{display:block;color:var(--muted);font-size:12px}
+.prev{height:132px;border-radius:10px;background:var(--desk);display:grid;place-items:center;overflow:hidden;margin-bottom:12px;cursor:pointer;position:relative}
+.prev .mini{box-shadow:0 2px 10px rgba(14,18,32,.18)}
+.who{display:flex;align-items:center;gap:8px;padding:4px 0;min-width:0}
+.who .t{min-width:0;flex:1;line-height:1.3}
+.who .t small{display:block;color:var(--muted);font-size:12px}
+.bar{height:5px;border-radius:3px;background:var(--line-2);overflow:hidden;width:54px;flex:none}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.note{background:var(--sunk);border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;color:var(--ink-2);font-size:12.5px}
+.note.a{background:var(--amber-2);border-color:var(--amber-3);color:var(--amber)}
+.note.r{background:var(--red-2);border-color:var(--red-3);color:var(--red)}
+.note.b{background:var(--accent-2);border-color:var(--accent-3);color:var(--accent-ink)}
+
+/* generic tables + pages */
+.pagew{flex:1;min-height:0;overflow:auto;padding:20px 24px 40px}
+.pagew.narrow>*{max-width:1040px}
+table.dt{width:100%;border-collapse:collapse}
+.dt th{text-align:left;font-size:11.5px;font-weight:550;color:var(--muted);height:32px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td{height:42px;padding:4px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.dt tr:hover td{background:var(--sunk)}
+.dt td.c,.dt th.c{text-align:center}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.card>h2{font-size:13px;font-weight:650;margin:0;padding:12px 14px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:8px}
+.card>h2 .link{margin-left:auto;font-size:12.5px}
+h2.sh{font-size:13px;font-weight:650;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cont{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--surface);width:100%;align-items:center}
+.cont:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(14,18,32,.07)}
+.cont .th{width:54px;height:70px;border-radius:5px;background:var(--desk);overflow:hidden;flex:none;display:grid;place-items:center}
+.cont b{display:block;font-weight:600}
+.cont .pr{height:4px;border-radius:2px;background:var(--line-2);margin-top:8px;overflow:hidden}
+.cont .pr i{display:block;height:100%;background:var(--accent)}
+.att{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-2);width:100%}
+.att:last-child{border-bottom:0}.att:hover{background:var(--sunk)}
+.att .dotc{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
+.matrix th.g{min-width:150px;vertical-align:bottom;padding-bottom:8px;height:auto}
+.matrix th.g b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+.matrix th.g small{font-weight:400}
+
+/* viewer */
+.vw{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;--z:1;container-type:inline-size}
+.vbar>*{flex:none;white-space:nowrap}
+.vbar .find{flex:0 1 190px;min-width:96px}.vbar .find input{width:100%}
+.vbar .grow{flex:1 1 0}
+@container (max-width:1000px){.vside,[data-k=side]{display:none!important}.vbar .ttl{display:none}.vbar .ttl+.vsep{display:none}}
+@container (max-width:820px){.vbar .lb{display:none}.fbar .faint{display:none}}
+@container (max-width:640px){.thumbs,[data-k=thumbs]{display:none!important}.vfoot .mono{display:none}}
+.vbar{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-bottom:1px solid var(--line);flex:none;overflow:hidden}
+.vbar .ttl{font-weight:600;margin:0 6px 0 4px;max-width:260px}
+.vsep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:none}
+.pgin{width:38px;height:26px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.vbody{flex:1;min-height:0;display:flex;background:var(--desk)}
+.thumbs{width:132px;flex:none;overflow:auto;padding:12px 0;background:var(--surface);border-right:1px solid var(--line)}
+.thb{display:block;margin:0 auto 10px;padding:4px;border-radius:7px;text-align:center;color:var(--muted);font-size:11px}
+.thb .tw{width:98px;height:127px;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:3px;position:relative}
+.thb.on .tw{outline:2px solid var(--accent);outline-offset:1px}
+.thb.on{color:var(--accent-ink);font-weight:600}
+.thb .heat{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+.pages{flex:1;min-width:0;overflow:auto;padding:20px 24px 60px;scroll-behavior:smooth}
+.pgw{width:calc(816px*var(--z));height:calc(1056px*var(--z));margin:0 auto 16px;position:relative}
+.pg{width:816px;height:1056px;background:#fff;color:#1b1f2a;position:absolute;left:0;top:0;transform:scale(var(--z));transform-origin:0 0;box-shadow:0 1px 3px rgba(14,18,32,.14),0 6px 20px rgba(14,18,32,.08);overflow:hidden;font:13.5px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.pgc{position:absolute;inset:78px 76px 80px}
+.pgh{position:absolute;left:76px;right:76px;top:40px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#8a90a0;border-bottom:1px solid #e3e6ec;padding-bottom:8px}
+.pgf{position:absolute;left:76px;right:76px;bottom:44px;display:flex;justify-content:space-between;font-size:10px;color:#8a90a0}
+.pg h1{font-size:25px;line-height:1.2;margin:0 0 6px;color:#0e2748;letter-spacing:-.01em;font-weight:600}
+.pg h2{font-size:14px;margin:20px 0 6px;color:#0e2748;font-weight:600}
+.pg p{margin:0 0 10px}
+.pg ul{margin:0 0 10px;padding-left:18px}.pg li{margin-bottom:4px}
+.pg table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pg th{text-align:right;font-weight:600;border-bottom:1.5px solid #0e2748;padding:5px 6px;color:#0e2748}
+.pg th:first-child,.pg td:first-child{text-align:left}
+.pg td{text-align:right;padding:5px 6px;border-bottom:1px solid #e9ebf0}
+.pg tr.tot td{font-weight:600;border-top:1px solid #0e2748;border-bottom:0}
+.pg .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 16px}
+.pg .kp div{border-top:2px solid #0e2748;padding-top:6px}
+.pg .kp b{display:block;font-size:20px;color:#0e2748;font-weight:600;line-height:1.2}
+.pg .kp span{font-size:11px;color:#6b7280}
+.pg .br{display:grid;grid-template-columns:170px 1fr 54px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.pg .br i{display:block;height:14px;background:#2b4a7a;border-radius:2px}
+.pg .br span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pg .cover{position:absolute;inset:0;padding:230px 76px 0;background:#0e2748;color:#fff}
+.pg .cover h1{color:#fff;font-size:38px}.pg .cover p{color:#b9c6dc}
+.pg .cover .rule{width:64px;height:3px;background:#7fa3e0;margin:22px 0}
+.pg .ph{border:1px dashed #cfd4de;border-radius:8px;padding:14px 16px;color:#6b7280;font-size:12.5px;margin-top:18px}
+.pg mark,.gridw mark{background:#ffe27a;color:inherit;border-radius:2px}
+.pg mark.cur{background:#ff9f3d}
+canvas.wm{position:absolute;left:0;top:0;pointer-events:none}
+.vside{width:272px;flex:none;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px}
+.hbars{display:flex;align-items:flex-end;gap:3px;height:64px;margin:6px 0 4px}
+.hbars button{flex:1;background:var(--accent-3);border-radius:2px 2px 0 0;min-height:2px}
+.hbars button:hover{background:var(--accent)}
+.hbars button.on{background:var(--accent)}
+.vfoot{display:flex;align-items:center;gap:10px;height:28px;padding:0 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex:none;background:var(--surface)}
+.gridw{flex:1;min-width:0;overflow:auto;background:var(--surface);position:relative}
+.gridi{position:relative;display:inline-block;min-width:100%}
+table.grid{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;color:#1b1f2a;background:#fff}
+.grid th{position:sticky;top:0;background:#f3f4f7;color:#687085;font-weight:500;border:1px solid #e1e4ea;height:24px;min-width:34px;z-index:2;font-size:11.5px}
+.grid th.rn{left:0;z-index:3}
+.grid td.rn{position:sticky;left:0;background:#f3f4f7;color:#687085;text-align:center;font-size:11.5px;z-index:1}
+.grid td{border:1px solid #e9ebf0;height:25px;padding:0 9px;white-space:nowrap;text-align:right;min-width:92px}
+.grid td.l{text-align:left;min-width:250px}
+.grid td.hd{font-weight:600;background:#f8f9fb;color:#0e2748}
+.grid td.b{font-weight:600}
+.grid td.on{outline:2px solid #2f5bea;outline-offset:-2px}
+.fbar{display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;border-bottom:1px solid var(--line);flex:none;font-size:12.5px}
+.fbar .ref{width:44px;color:var(--muted);font-weight:600}
+.sheets{display:flex;gap:2px;padding:0 8px;height:30px;align-items:center;border-top:1px solid var(--line);flex:none}
+.sheets button{height:24px;padding:0 12px;border-radius:6px;color:var(--muted);font-weight:500}
+.sheets button.on{background:var(--accent-2);color:var(--accent-ink);font-weight:600}
+.imgw{flex:1;overflow:auto;display:grid;place-items:center;padding:24px}
+.imgc{position:relative;background:#fff;box-shadow:0 1px 3px rgba(14,18,32,.14),0 6px 20px rgba(14,18,32,.08)}
+
+/* trace */
+.trace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+.trl{overflow:auto;padding:20px 24px 40px;min-width:0}
+.trr{border-left:1px solid var(--line);overflow:auto;padding:20px 20px 40px;background:var(--sunk)}
+.trc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:14px 0 14px}
+.trc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.tpw{position:relative;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(14,18,32,.14),0 6px 20px rgba(14,18,32,.08);cursor:crosshair;user-select:none;overflow:hidden}
+.tpw .pg{box-shadow:none}
+.selr{position:absolute;border:1.5px solid var(--accent);background:rgba(47,91,234,.10);box-shadow:0 0 0 4000px rgba(14,18,32,.16);pointer-events:none}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.res h3{margin:0 0 8px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.verdict{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.verdict .av{width:40px;height:40px;font-size:14px}
+.verdict b{font-size:15px;font-weight:650;display:block;letter-spacing:-.01em}
+.tile{display:grid;grid-template-columns:repeat(10,9px);gap:2px}
+.tile i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.tile i.o{background:var(--accent)} .tile i.sy{background:var(--ink)} .tile i.ck{background:var(--violet)} .tile i.gd{background:var(--faint)}
+.cropv{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:100%;image-rendering:pixelated;display:block}
+.lim td,.lim th{padding:5px 8px;border-bottom:1px solid var(--line-2);text-align:left;font-size:12.5px}
+.lim th{color:var(--muted);font-weight:550}
+.y{color:var(--green);font-weight:600}.n{color:var(--red);font-weight:600}.m{color:var(--amber);font-weight:600}
+
+/* layer: menus, modals, palette, toasts, lock */
+#layer{position:fixed;inset:0;pointer-events:none;z-index:50}
+#layer>*{pointer-events:auto}
+.menu{position:absolute;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--pop);padding:4px}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;height:30px;padding:0 9px;border-radius:6px;color:var(--ink-2)}
+.menu button:hover{background:var(--sunk);color:var(--ink)}
+.menu button.d{color:var(--red)}
+.menu button small{margin-left:auto;color:var(--faint);padding-left:16px}
+.menu hr{border:0;border-top:1px solid var(--line-2);margin:4px 0}
+.menu .mh{padding:6px 9px 2px;font-size:11px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.03em}
+.scrim{position:absolute;inset:0;background:rgba(14,18,32,.36);display:grid;place-items:center;padding:24px}
+.modal{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:min(100%,480px);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.modal.w{width:min(100%,860px)}
+.modal header{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+.modal header h2{font-size:15px;font-weight:650;margin:0;letter-spacing:-.01em}
+.modal .mb{padding:4px 18px 16px;overflow:auto}
+.modal footer{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--line-2);background:var(--sunk)}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld>span{font-size:12px;font-weight:550;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:5px;align-items:center;background:var(--surface)}
+.chips:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.chips input{border:0;flex:1;min-width:150px;height:24px;background:none}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 4px 0 8px;border-radius:6px;background:var(--line-2);font-size:12.5px}
+.chip.w{background:var(--amber-2);color:var(--amber)}
+.chip button{opacity:.6;display:grid;place-items:center}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
+.shr .l{padding:4px 18px 16px;overflow:auto}
+.shr .r{padding:14px 16px;background:var(--sunk);border-left:1px solid var(--line-2);overflow:auto}
+.lvl{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:6px 10px;align-items:center}
+.see{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--ink-2)}
+.see.off{color:var(--faint);text-decoration:line-through}
+.pal{position:absolute;left:50%;top:14vh;transform:translateX(-50%);width:min(92vw,600px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.pal .q{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-bottom:1px solid var(--line-2);color:var(--faint)}
+.pal .q input{flex:1;border:0;background:none;font-size:15px;color:var(--ink)}
+.pal .rs{max-height:50vh;overflow:auto;padding:6px}
+.pal .gh{padding:8px 10px 3px;font-size:11px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.03em}
+.pal .it{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;color:var(--ink-2)}
+.pal .it.on{background:var(--accent-2);color:var(--accent-ink)}
+.pal .it small{margin-left:auto;color:var(--faint)}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:70;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--surface);border-radius:10px;padding:9px 12px 9px 14px;box-shadow:var(--shadow);max-width:560px;animation:tin .18s ease}
+.toast button{color:#9db4ff;font-weight:600;white-space:nowrap}
+:root[data-theme=dark] .toast button{color:#2f5bea}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+#lock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#lock[hidden]{display:none}
+.lockc{width:340px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px;text-align:center}
+.lockc h2{font-size:16px;margin:10px 0 4px;font-weight:650}
+.lockc .code{letter-spacing:.5em;text-align:center;font-size:20px;height:44px;width:100%;margin:14px 0 10px;padding-left:.5em}
+
+/* ---------- v2: comments, people, outside walkthrough ---------- */
+#app.bare{grid-template-columns:minmax(0,1fr)}
+#app.bare #sb,#app.bare #tabs{display:none}
+#app.bare #stage{border:0;border-radius:0;background:var(--bg)}
+.banner select{height:26px;border:1px solid var(--amber-3);border-radius:7px;background:var(--surface);color:var(--ink);padding:0 4px;font-weight:500;max-width:190px}
+.banner .seg{background:color-mix(in srgb,var(--amber-3) 60%,transparent)}
+.banner .seg button{height:24px;color:var(--amber)}
+.banner .seg button.on{color:var(--ink)}
+.banner .btn{margin-left:0}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:650;color:var(--faint);letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .sv{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+details.sec>summary svg.cv{transition:transform .15s;color:var(--faint)}
+details.sec[open]>summary svg.cv{transform:rotate(90deg)}
+details.sec[open]>summary{margin-bottom:8px}
+.cbadge{display:inline-flex;align-items:center;gap:3px;color:var(--muted);font-size:11.5px;flex:none}
+.cbadge.need{color:var(--accent-ink);font-weight:650}
+.th{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
+.th.int{background:color-mix(in srgb,var(--amber-2) 55%,var(--surface));border-color:var(--amber-3)}
+.th.done{opacity:.62}
+.thh{display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:5px}
+.thh b{font-weight:600}
+.thh .pg1{font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink-2);background:var(--surface);white-space:nowrap}
+.thh .pg1:hover{border-color:var(--accent);color:var(--accent-ink)}
+.tht{color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.thr{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2)}
+.thv{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;margin-bottom:6px}
+.thv.int{color:var(--amber)} .thv.sh{color:var(--accent-ink)}
+.tha{display:flex;gap:6px;margin-top:9px}
+.tha input{flex:1;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 9px;background:var(--surface);min-width:0}
+.tha input:focus{border-color:var(--accent)}
+.cmp{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:14px;background:var(--surface)}
+.cmp.int{border-color:var(--amber-3)} .cmp.sh{border-color:var(--accent-3);box-shadow:0 0 0 3px var(--accent-2)}
+.cmp textarea{width:100%;border:0;background:none;resize:vertical;min-height:54px;padding:0}
+.cmp .row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cmp .hint{font-size:12px;margin-top:7px}
+.cmp.int .hint{color:var(--amber)} .cmp.sh .hint{color:var(--accent-ink)}
+.thb .cd{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px #fff}
+.vside .seg{display:flex;margin-bottom:12px}.vside .seg button{flex:1;padding:0 6px;text-align:center}
+.gsec{margin-bottom:18px}
+.gsech{display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap}
+.gsech b{font-size:13.5px;font-weight:650}
+.dt tr.pr{cursor:pointer}.dt tr.pr.on td{background:var(--accent-2)}
+.drawer{width:348px;flex:none;border-left:1px solid var(--line);overflow:auto;padding:16px 16px 30px}
+.jr{flex:1;overflow:auto;display:grid;place-items:start center;padding:40px 20px}
+.jc{width:min(100%,520px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--pop);overflow:hidden}
+.jc .hd{padding:14px 18px;border-bottom:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.jc .hd b{color:var(--ink);font-weight:600}
+.jc .bd{padding:22px 24px 24px}
+.jc h2{font-size:18px;font-weight:650;letter-spacing:-.01em;margin:0 0 8px}
+.jn{max-width:520px;color:var(--muted);font-size:12.5px;margin-top:14px;text-align:center}
+.otp{display:flex;gap:8px;margin:14px 0}
+.otp span{width:42px;height:48px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:20px;font-weight:600;background:var(--sunk)}
+.hid{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.hid:last-child{border-bottom:0}
+.hid b{font-weight:600}.hid small{grid-column:2;color:var(--muted);font-size:12.5px}
+</style></head>
+<body>
+<div id="app">
+  <div id="banner"></div>
+  <aside id="sb"></aside>
+  <main id="mainw">
+    <div id="tabs"></div>
+    <div id="stage"><section id="paneA" class="pane"></section><section id="paneB" class="pane" hidden></section></div>
+  </main>
+</div>
+<div id="layer"></div>
+<div id="toasts"></div>
+<div id="lock" hidden></div>
+<input type="file" id="filepick" multiple hidden>
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const h=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return document.adoptNode(t.content.firstElementChild)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NOW=new Date('2026-11-11T14:32:00Z');
+const hrs=x=>new Date(NOW-x*36e5);
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmtT=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+const fmtDY=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const days=x=>new Date(+NOW+x*864e5);
+const fmtDT=d=>fmtD(d)+' 2026, '+fmtT(d)+' UTC';
+const ago=d=>{const m=Math.round((NOW-d)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const dur=s=>{s=Math.round(s);return s<60?s+' s':s<3600?Math.floor(s/60)+' min'+(s<600&&s%60?' '+(s%60)+' s':''):(s/3600).toFixed(1)+' h'};
+const size=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' KB':(b/1e6).toFixed(1)+' MB';
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hashStr=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+
+const IC={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+folder:'<path d="M3 6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+xlsx:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+download:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M19 8v6M16 11h6"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M4 4l16 16M10 6.2A9.6 9.6 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.4 7.9A17 17 0 0 0 2 12s3.6 6 10 6c1.5 0 2.9-.3 4.1-.8"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+chev:'<path d="m9 6 6 6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v5M12 17.4v.4"/>',
+shield:'<path d="M12 3 4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15 10.5"/>',
+activity:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',
+plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+msg:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+inbox:'<path d="M3 13 6 5h12l3 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+thumbs:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+undo:'<path d="M4 9h10a6 6 0 0 1 0 12H8M4 9l4-4M4 9l4 4"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+pause:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M7 4v16l13-8z"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+dotsq:'<circle cx="6" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="6" r="1.3"/><circle cx="6" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/><circle cx="6" cy="18" r="1.3"/><circle cx="12" cy="18" r="1.3"/>',
+fit:'<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>',
+};
+const i=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* ---------- people, groups, rooms ---------- */
+const ORG={
+  su:{name:'Surge Private Equity',dom:'surgepe.com',c:''},
+  ng:{name:'Northgate Capital',dom:'northgatecap.example',c:'o1'},
+  hr:{name:'Harbor Ridge Credit',dom:'harborridge.example',c:'o2'},
+  tp:{name:'Tessellate Partners',dom:'tessellate.example',c:'o3'},
+  af:{name:'Alder Family Office',dom:'alderfo.example',c:'o4'},
+  wm:{name:'Willow Mechanical',dom:'willowmech.example',c:'o3'},
+  ka:{name:'Kestrel Advisors',dom:'kestreladv.example',c:'o2'},
+  fl:{name:'First Lakes Bank',dom:'firstlakes.example',c:'o1'},
+  lp1:{name:'Marlow Holdings',dom:'marlowholdings.example',c:'o4'},
+  lp2:{name:'Quill Ridge Trust',dom:'quillridge.example',c:'o2'},
+};
+const ME={id:'me',n:'Jim Bennett',org:'su',g:'staff',st:'active',ip:'203.0.113.24',dev:'Chrome 141, macOS'};
+const STAFF=[ME,{id:'dw',n:'Dana Whitfield',org:'su',g:'staff',st:'active',ip:'203.0.113.25',dev:'Edge 141, Windows 11'}];
+const PEOPLE=[
+  {id:'jane',n:'Jane Okafor',org:'ng',g:'lenders',st:'active',last:0.4,ip:'198.51.100.17',dev:'Chrome 141, Windows 11'},
+  {id:'marcus',n:'Marcus Bell',org:'ng',g:'lenders',st:'active',last:3,ip:'198.51.100.18',dev:'Edge 141, Windows 11'},
+  {id:'priya',n:'Priya Raman',org:'hr',g:'lenders',st:'active',last:26,ip:'192.0.2.66',dev:'Safari 19, macOS'},
+  {id:'daniel',n:'Daniel Wu',org:'tp',g:'coinv',st:'active',last:7,ip:'192.0.2.140',dev:'Chrome 141, macOS'},
+  {id:'sofia',n:'Sofia Marin',org:'af',g:'coinv',st:'invited',last:null,ip:'',dev:''},
+  {id:'tom',n:'Tom Reyes',org:'wm',g:'seller',st:'active',last:20,ip:'203.0.113.90',dev:'Chrome 141, Windows 11'},
+  {id:'erin',n:'Erin Cole',org:'ka',g:'seller',st:'active',last:49,ip:'203.0.113.151',dev:'Safari 19, iPadOS'},
+  {id:'owen',n:'Owen Hart',org:'fl',g:'h_lenders',st:'active',last:30,ip:'192.0.2.9',dev:'Chrome 141, Windows 11'},
+  {id:'ines',n:'Ines Marlow',org:'lp1',g:'lp_marlow',st:'active',last:70,ip:'192.0.2.77',dev:'Safari 19, macOS'},
+  {id:'ravi',n:'Ravi Quill',org:'lp2',g:'lp_quill',st:'active',last:120,ip:'192.0.2.201',dev:'Chrome 141, macOS'},
+];
+const GONE=[];
+const email=p=>p.em||p.n.toLowerCase().replace(/[^a-z ]/g,'').replace(' ','.')+'@'+ORG[p.org].dom;
+const init=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const person=id=>STAFF.find(p=>p.id===id)||PEOPLE.find(p=>p.id===id)||GONE.find(p=>p.id===id);
+const INV={jane:21,marcus:21,priya:19,daniel:14,sofia:1.2,tom:30,erin:30,owen:25,ines:200,ravi:200};
+PEOPLE.forEach(p=>{p.inv=INV[p.id]||1;p.terms=p.st==='active'?p.inv-0.4:null});
+const av=(p,c='')=>`<span class="av ${c} ${ORG[p.org].c}">${init(p.n)}</span>`;
+
+const GROUPS=[
+  {id:'lenders',room:'willow',name:'Lenders',exp:30,nda:true},
+  {id:'coinv',room:'willow',name:'Co-investors',exp:60,nda:true},
+  {id:'seller',room:'willow',name:'Seller and advisors',exp:90,nda:false},
+  {id:'h_lenders',room:'harbor',name:'Lenders',exp:30,nda:true},
+  {id:'lp_marlow',room:'fund',name:'Marlow Holdings',exp:365,nda:false},
+  {id:'lp_quill',room:'fund',name:'Quill Ridge Trust',exp:365,nda:false},
+];
+const group=id=>GROUPS.find(g=>g.id===id);
+const members=g=>PEOPLE.filter(p=>p.g===g);
+const ROOMS={
+  willow:{name:'Project Willow',sub:'Willow Mechanical Services, commercial HVAC, Dallas TX',kind:'Deal room',stage:'Diligence',portal:'DL-2291'},
+  harbor:{name:'Project Harbor',sub:'Harbor Fleet Wash, fleet services, Houston TX',kind:'Deal room',stage:'LOI signed',portal:'DL-2304'},
+  fund:{name:'Investor reports',sub:'Quarterly reports and each investor\'s own statements',kind:'Investor room',stage:'Open',portal:null},
+};
+const FOLDERS=[
+  {id:'fin',room:'willow',name:'01 Financials'},{id:'legal',room:'willow',name:'02 Legal'},
+  {id:'comm',room:'willow',name:'03 Commercial'},{id:'hrf',room:'willow',name:'04 HR'},
+  {id:'ops',room:'willow',name:'05 Operations'},{id:'inbox',room:'willow',name:'Seller uploads',inbox:true},
+  {id:'h_fin',room:'harbor',name:'01 Financials'},{id:'h_legal',room:'harbor',name:'02 Legal'},
+  {id:'f_q',room:'fund',name:'Quarterly reports'},{id:'f_marlow',room:'fund',name:'Marlow Holdings (private)'},{id:'f_quill',room:'fund',name:'Quill Ridge Trust (private)'},
+];
+const folder=id=>FOLDERS.find(f=>f.id===id);
+const LEVELS={none:'No access',view:'View only',dl:'Download, marked copy',orig:'Download original',up:'Upload only'};
+const LSHORT={none:'None',view:'View',dl:'Marked download',orig:'Original',up:'Upload'};
+const PERM={
+  'fin:lenders':'view','fin:coinv':'dl','legal:lenders':'view','legal:coinv':'view',
+  'comm:lenders':'view','comm:coinv':'dl','ops:coinv':'view','inbox:seller':'up',
+  'h_fin:h_lenders':'view','h_legal:h_lenders':'view',
+  'f_q:lp_marlow':'dl','f_q:lp_quill':'dl','f_marlow:lp_marlow':'dl','f_quill:lp_quill':'dl',
+};
+const level=(f,g)=>PERM[f+':'+g]||'none';
+
+/* ---------- files ---------- */
+let FILES=[
+  {id:'cim',folder:'fin',name:'Confidential Information Memorandum.pdf',type:'pdf',pages:12,bytes:2.41e6,mod:52,by:'me',status:'pub',ver:3},
+  {id:'fy',folder:'fin',name:'FY2022 to FY2024 financials.xlsx',type:'xlsx',pages:2,bytes:184e3,mod:50,by:'me',status:'pub',ver:2},
+  {id:'ttm',folder:'fin',name:'Monthly P&L, TTM October 2026.xlsx',type:'xlsx',pages:1,bytes:96e3,mod:22,by:'tom',status:'pub',ver:1,isnew:true},
+  {id:'qoe',folder:'fin',name:'Quality of earnings, draft.pdf',type:'pdf',pages:5,bytes:1.12e6,mod:5,by:'me',status:'unpub',ver:1},
+  {id:'tax',folder:'fin',name:'Federal tax return 2023.pdf',type:'pdf',pages:4,bytes:3.86e6,mod:74,by:'tom',status:'pub',ver:1,repaired:true,scan:true},
+  {id:'debt',folder:'fin',name:'Debt schedule.pdf',type:'pdf',pages:3,bytes:402e3,mod:0.02,by:'me',status:'checking',ver:1,step:2},
+  {id:'cust10',folder:'legal',name:'Top 10 customer contracts.pdf',type:'pdf',pages:6,bytes:5.2e6,mod:96,by:'erin',status:'pub',ver:1,scan:true},
+  {id:'nda',folder:'legal',name:'NDA, executed.pdf',type:'pdf',pages:3,bytes:310e3,mod:300,by:'me',status:'pub',ver:1},
+  {id:'lease',folder:'legal',name:'Lease, Dallas headquarters.pdf',type:'pdf',pages:0,bytes:2.9e6,mod:20,by:'tom',status:'blocked',ver:1,reason:'Password protected. Ask the sender for an unlocked copy.'},
+  {id:'org',folder:'legal',name:'Legal entity chart.png',type:'img',pages:1,bytes:220e3,mod:120,by:'me',status:'pub',ver:1},
+  {id:'custl',folder:'comm',name:'Customer list, names removed.xlsx',type:'xlsx',pages:1,bytes:77e3,mod:60,by:'me',status:'pub',ver:1},
+  {id:'pipe',folder:'comm',name:'Sales pipeline and backlog.pdf',type:'pdf',pages:4,bytes:640e3,mod:60,by:'erin',status:'pub',ver:1},
+  {id:'census',folder:'hrf',name:'Employee census.xlsx',type:'xlsx',pages:1,bytes:132e3,mod:90,by:'tom',status:'unpub',ver:1},
+  {id:'fleet',folder:'ops',name:'Fleet and equipment list.xlsx',type:'xlsx',pages:1,bytes:88e3,mod:100,by:'tom',status:'pub',ver:1},
+  {id:'ar',folder:'inbox',name:'AR aging, October 2026.xlsx',type:'xlsx',pages:1,bytes:64e3,mod:20,by:'tom',status:'review',ver:1},
+  {id:'ins',folder:'inbox',name:'Insurance certificates.pdf',type:'pdf',pages:3,bytes:1.7e6,mod:20.5,by:'tom',status:'review',ver:1,scan:true},
+  {id:'h_cim',folder:'h_fin',name:'Management presentation.pdf',type:'pdf',pages:5,bytes:3.3e6,mod:200,by:'me',status:'pub',ver:1},
+  {id:'h_fy',folder:'h_fin',name:'Financial statements FY2023 to FY2025.xlsx',type:'xlsx',pages:1,bytes:150e3,mod:190,by:'me',status:'pub',ver:1},
+  {id:'h_loi',folder:'h_legal',name:'Letter of intent, signed.pdf',type:'pdf',pages:3,bytes:280e3,mod:150,by:'me',status:'pub',ver:1},
+  {id:'f_q3',folder:'f_q',name:'Q3 2026 investor report.pdf',type:'pdf',pages:5,bytes:1.9e6,mod:260,by:'me',status:'pub',ver:1},
+  {id:'f_q2',folder:'f_q',name:'Q2 2026 investor report.pdf',type:'pdf',pages:5,bytes:1.8e6,mod:2400,by:'me',status:'pub',ver:1},
+  {id:'f_m1',folder:'f_marlow',name:'Capital account statement, Q3 2026.pdf',type:'pdf',pages:3,bytes:210e3,mod:250,by:'me',status:'pub',ver:1},
+  {id:'f_r1',folder:'f_quill',name:'Capital account statement, Q3 2026.pdf',type:'pdf',pages:3,bytes:214e3,mod:250,by:'me',status:'pub',ver:1},
+];
+const file=id=>FILES.find(f=>f.id===id);
+const roomOf=f=>folder(f.folder).room;
+const filesIn=fo=>FILES.filter(f=>f.folder===fo);
+const idx=f=>{const fo=folder(f.folder);const n=FOLDERS.filter(x=>x.room===fo.room).indexOf(fo)+1;return n+'.'+(filesIn(f.folder).indexOf(f)+1)};
+const canSee=(f,g)=>f.status==='pub'&&['view','dl','orig'].includes(level(f.folder,g));
+const STEPS=['Identify file type','Virus scan','Validate structure','Remove scripts and attachments','Render pages'];
+function sha(f){const r=rng(hashStr(f.id+f.name));let s='';for(let k=0;k<64;k++)s+='0123456789abcdef'[r()*16|0];return f.sha||s}
+
+/* ---------- view sessions (who opened what, page by page) ---------- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const _cr=rng(77);
+const newCode=()=>{let s='';for(let k=0;k<8;k++)s+=B32[_cr()*32|0];return s};
+const codeFmt=c=>c.slice(0,4)+'-'+c.slice(4);
+let SESS=[];
+(function seedSessions(){
+  const r=rng(2026);
+  const add=(user,doc,hoursAgo,pages)=>{const p=person(user);SESS.push({code:newCode(),user,doc,at:hrs(hoursAgo),ip:p.ip,dev:p.dev,pages})};
+  add('jane','cim',49,{1:9,2:14,3:96,4:71,5:44,6:38,7:122,8:310,9:268,10:35,11:52,12:12});
+  add('jane','cim',0.4,{3:31,8:214,9:147});
+  add('marcus','cim',3,{1:3,2:2,3:4,4:3,5:2,6:3,7:3,8:5,9:4,10:2,11:3,12:2});
+  add('priya','cim',26,{1:6,3:88,4:40,7:64,8:181,9:92});
+  add('daniel','cim',7,{1:5,3:120,4:95,5:61,6:70,7:44,8:143,9:201,10:88,11:132});
+  for(const f of FILES){
+    if(f.id==='cim'||f.status!=='pub')continue;
+    for(const p of PEOPLE){
+      if(p.st!=='active'||!canSee(f,p.g)||r()<0.45)continue;
+      const pages={};for(let k=1;k<=Math.max(1,f.pages);k++)if(r()<0.8)pages[k]=5+Math.round(r()*(p.id==='marcus'?4:110));
+      add(p.id,f.id,(p.last||10)+r()*30,pages);
+    }
+  }
+})();
+const sessFor=doc=>SESS.filter(s=>s.doc===doc);
+const secs=s=>Object.values(s.pages).reduce((a,b)=>a+b,0);
+function engagement(doc){
+  const by={};
+  for(const s of sessFor(doc)){const e=by[s.user]||(by[s.user]={user:s.user,secs:0,pages:new Set(),last:s.at});e.secs+=secs(s);Object.keys(s.pages).forEach(p=>e.pages.add(+p));if(s.at>e.last)e.last=s.at}
+  return Object.values(by).sort((a,b)=>b.secs-a.secs);
+}
+
+/* ---------- requests and activity log ---------- */
+let REQS=[
+  {id:'r1',room:'willow',item:'AR aging as of 31 October',to:'tom',folder:'fin',due:'12 Nov',status:'received',file:'ar'},
+  {id:'r2',room:'willow',item:'Certificates of insurance',to:'tom',folder:'legal',due:'12 Nov',status:'received',file:'ins'},
+  {id:'r3',room:'willow',item:'Unlocked copy of the Dallas lease',to:'tom',folder:'legal',due:'14 Nov',status:'requested'},
+  {id:'r4',room:'willow',item:'Technician headcount by branch',to:'erin',folder:'hrf',due:'17 Nov',status:'requested'},
+  {id:'r5',room:'willow',item:'Trailing twelve month P&L',to:'tom',folder:'fin',due:'6 Nov',status:'accepted',file:'ttm'},
+];
+let EVENTS=[];
+const logEv=(type,who,text,room='willow',at=NOW,extra={})=>EVENTS.unshift({type,who,text,room,at,...extra});
+(function seedEvents(){
+  const ev=[];
+  for(const s of SESS){const f=file(s.doc);const n=Object.keys(s.pages).length;ev.push({type:'view',who:s.user,text:`Viewed ${f.name}`,detail:`${n} of ${Math.max(1,f.pages)} ${f.type==='xlsx'?'sheets':'pages'}`,secs:secs(s),room:roomOf(f),at:s.at,code:s.code,doc:s.doc})}
+  ev.push({type:'download',who:'daniel',text:'Downloaded marked copy of FY2022 to FY2024 financials.xlsx',detail:'Copy stamped to Daniel Wu',room:'willow',at:hrs(6.5)});
+  ev.push({type:'upload',who:'tom',text:'Uploaded 2 files to Seller uploads',detail:'Both passed checks, waiting for review',room:'willow',at:hrs(20)});
+  ev.push({type:'upload',who:'tom',text:'Upload blocked: Lease, Dallas headquarters.pdf',detail:'Password protected',room:'willow',at:hrs(20.2)});
+  ev.push({type:'access',who:'me',text:'Invited Sofia Marin to Co-investors',detail:'Download, marked copy. Expires in 60 days',room:'willow',at:hrs(28)});
+  ev.push({type:'access',who:'me',text:'Published Monthly P&L, TTM October 2026.xlsx',detail:'Visible to Lenders and Co-investors',room:'willow',at:hrs(22)});
+  ev.push({type:'access',who:'me',text:'Changed 04 HR to No access for all outside groups',detail:'',room:'willow',at:hrs(90)});
+  EVENTS=ev.sort((a,b)=>b.at-a.at);
+})();
+
+/* ---------- comments: every thread says who can see it ---------- */
+let THREADS=[
+  {id:'t1',room:'willow',doc:'cim',page:8,vis:{type:'org',id:'ng'},by:'jane',at:hrs(26),text:'Can you share the monthly revenue split behind the FY2024 figures?',replies:[{by:'me',at:hrs(22),text:'Yes. The monthly P&L for the trailing twelve months is now in 01 Financials.'}],resolved:false},
+  {id:'t2',room:'willow',doc:'cim',page:9,vis:{type:'internal'},by:'me',at:hrs(30),text:'Owner compensation add-back looks high against the tax return. Check before the lender call.',replies:[{by:'dw',at:hrs(27),text:'Agreed. I will tie it to the 2023 return this week.'}],resolved:false},
+  {id:'t3',room:'willow',doc:'cim',page:7,vis:{type:'org',id:'tp'},by:'daniel',at:hrs(6.8),text:'Is the agreement with Customer A up for renewal in 2027?',replies:[],resolved:false},
+  {id:'t4',room:'willow',doc:null,page:null,vis:{type:'group',id:'lenders'},by:'me',at:hrs(46),text:'Management meetings are planned for early December. We will post the available slots here.',replies:[],resolved:false},
+  {id:'t5',room:'willow',doc:'fy',page:null,vis:{type:'internal'},by:'dw',at:hrs(40),text:'Deferred revenue needs a roll-forward from the seller before we rely on this balance sheet.',replies:[],resolved:false},
+  {id:'t6',room:'willow',doc:null,page:null,vis:{type:'internal'},by:'dw',at:hrs(88),text:'Do not open 04 HR to anyone until the LOI is signed.',replies:[],resolved:false},
+  {id:'t7',room:'willow',doc:'pipe',page:2,vis:{type:'org',id:'hr'},by:'priya',at:hrs(25),text:'What share of the backlog is under signed contract?',replies:[{by:'me',at:hrs(23),text:'About 70%. The rest is verbal awards expected to sign this quarter.'}],resolved:true},
+];
+/* ---------- document content (all figures invented for the prototype) ---------- */
+const CIM=[
+ {cover:1,t:'Project Willow',s:'Confidential Information Memorandum',d:'Prepared by Kestrel Advisors for a limited number of qualified parties. October 2026.'},
+ {t:'Important notice',b:[
+  ['p','This memorandum has been prepared by Kestrel Advisors on behalf of the shareholders of Willow Mechanical Services, LLC (the Company) solely for use by prospective purchasers who have signed a confidentiality agreement.'],
+  ['p','The information in this memorandum is confidential. The recipient agrees not to copy, reproduce or distribute it, in whole or in part, to any other person without the prior written consent of Kestrel Advisors.'],
+  ['p','No representation or warranty, express or implied, is made as to the accuracy or completeness of the information contained here. Financial projections are based on assumptions that management believes are reasonable but that may not be realised.'],
+  ['h2','Process'],['p','All communication regarding the transaction should be directed to Kestrel Advisors. Under no circumstances should the Company, its employees, customers or suppliers be contacted directly.']]},
+ {t:'Executive summary',b:[
+  ['p','Willow Mechanical Services is a commercial heating, ventilation and air conditioning service provider operating across the Dallas and Fort Worth area. The Company maintains, repairs and replaces rooftop and central plant equipment for healthcare, education, retail and data center customers.'],
+  ['kp',[['$28.4M','FY2024 revenue'],['$4.6M','Adjusted EBITDA'],['16.2%','EBITDA margin'],['412','Maintenance agreements']]],
+  ['p','Roughly 46% of revenue comes from recurring maintenance agreements with a 91% renewal rate. Revenue has grown at a compound rate of about 14% since FY2022 without acquisitions.'],
+  ['h2','Transaction'],['p','The shareholders are seeking a partner to acquire a majority interest. The founder intends to remain as chief executive for a transition period and to reinvest a meaningful share of proceeds.']]},
+ {t:'Investment highlights',b:[
+  ['ul',['Recurring revenue base: 412 active maintenance agreements with an average tenure above six years.','Essential service: cooling failures in hospitals and data centers cannot be deferred, so demand is steady through the cycle.','Diversified customers: the ten largest customers account for about 38% of revenue and no single customer exceeds 9%.','Technician bench: 96 field technicians with average tenure of 7.4 years and an in-house apprenticeship programme.','Clear growth paths: a second branch in Fort Worth, building automation services and add-on acquisitions of owner-operated shops.','Margin expansion: gross margin has improved from 34.2% to 36.2% as the service mix shifted towards maintenance.']]]},
+ {t:'Company overview',b:[
+  ['p','Founded in 2004, the Company operates from a leased 31,000 square foot headquarters and warehouse in Dallas, with a satellite depot in Arlington. It employs 148 people, of whom 96 are field technicians.'],
+  ['h2','History'],['ul',['2004: founded as a two-truck residential repair business.','2011: exits residential work to focus on commercial customers.','2017: wins first hospital system agreement.','2022: opens Arlington depot and launches apprenticeship programme.','2025: implements a new field service and dispatch system.']],
+  ['h2','Footprint'],['p','About 88% of revenue is generated within a 45 mile radius of the Dallas headquarters. The fleet consists of 104 service vehicles, 61 owned and 43 leased.']]},
+ {t:'Services and revenue mix',b:[
+  ['p','The Company reports revenue in three service lines. Maintenance agreements are billed monthly or quarterly in advance and typically run for one to three years.'],
+  ['bars',[['Maintenance agreements',46],['Repair service',31],['Replacement projects',23]],'% of FY2024 revenue'],
+  ['h2','Maintenance agreements'],['p','Scheduled inspections, filter changes and coil cleaning under fixed-price agreements. Agreements create the first call for repair work, which is billed on time and materials.'],
+  ['h2','Replacement projects'],['p','Like-for-like replacement of rooftop units, chillers and boilers at existing customer sites. The Company does not bid new construction.']]},
+ {t:'Customers',b:[
+  ['p','The Company served 640 customer sites in FY2024. Customer names are withheld at this stage and will be provided in the second round.'],
+  ['table',['Customer','Sector','Since','% of revenue'],[['Customer A','Healthcare system','2017','8.1%'],['Customer B','School district','2014','6.4%'],['Customer C','Retail property owner','2012','5.2%'],['Customer D','Grocery chain','2016','4.7%'],['Customer E','Data center operator','2020','3.9%'],['Customers F to J','Mixed','','9.7%'],['Top ten customers','','','38.0%','tot']]],
+  ['h2','Retention'],['p','Maintenance agreement renewal has averaged 91% over the last three years. Of the ten largest customers, eight have been served for more than five years.']]},
+ {t:'Financial summary',b:[
+  ['p','The Company has a 31 December year end. Figures below are in millions of US dollars and are derived from reviewed financial statements.'],
+  ['table',['','FY2022','FY2023','FY2024'],[['Revenue','21.9','25.1','28.4'],['Growth','','14.6%','13.1%'],['Gross profit','7.5','8.8','10.3'],['Gross margin','34.2%','35.0%','36.2%'],['Operating expenses, adjusted','4.4','5.0','5.7'],['Adjusted EBITDA','3.1','3.8','4.6','tot'],['Adjusted EBITDA margin','14.2%','15.1%','16.2%']]],
+  ['h2','Working capital and capital expenditure'],['p','Net working capital has averaged about 9% of revenue. Capital expenditure, mainly vehicles and tools, has run between $0.5M and $0.7M per year.']]},
+ {t:'Adjusted EBITDA reconciliation',b:[
+  ['p','Management has adjusted reported EBITDA for items it considers non-recurring or not reflective of the business under new ownership.'],
+  ['table',['$M','FY2022','FY2023','FY2024'],[['Reported EBITDA','2.7','3.3','3.9'],['Owner compensation above market','0.3','0.4','0.4'],['Legal settlement and fees','0.1','0.0','0.2'],['Field service system implementation','0.0','0.1','0.1'],['Adjusted EBITDA','3.1','3.8','4.6','tot']]],
+  ['h2','Notes'],['ul',['Owner compensation is adjusted to a market salary of $350,000 for a chief executive.','The legal settlement relates to a vehicle accident claim closed in March 2024.','System implementation costs are one-time consulting and data migration fees.']]]},
+ {t:'Management and employees',b:[
+  ['p','The founder leads a management team of six. All members other than the founder are expected to continue after a transaction.'],
+  ['table',['Role','Tenure','Background'],[['Chief executive, founder','22 years','Master HVAC licence, founded the Company'],['Chief financial officer','6 years','Former controller at a regional contractor'],['Vice president, service','14 years','Promoted from lead technician'],['Vice president, sales','9 years','Building automation sales'],['Director, projects','11 years','Mechanical engineer'],['Director, people','4 years','Runs the apprenticeship programme']]],
+  ['h2','Workforce'],['p','The Company has 148 employees and is not unionised. Voluntary technician turnover was 11% in FY2024, below the regional industry average.']]},
+ {t:'Growth opportunities',b:[
+  ['ul',['Fort Worth branch: management estimates $4M to $6M of incremental revenue within three years of opening.','Building automation: controls upgrades for existing maintenance customers, currently subcontracted.','Refrigeration: grocery and cold storage customers already ask for this service.','Add-on acquisitions: more than 40 owner-operated commercial HVAC shops with revenue of $2M to $10M operate in the region.','Pricing: annual escalators were applied to only 62% of agreements in FY2024.']],
+  ['bars',[['FY2024 actual',28.4],['FY2025 budget',31.6],['FY2026 plan',35.2],['FY2027 plan',39.5]],'Revenue, $M']]},
+ {t:'Process and next steps',b:[
+  ['p','Interested parties are invited to submit a written, non-binding indication of interest to Kestrel Advisors.'],
+  ['table',['Step','Timing'],[['Indications of interest due','21 November 2026'],['Management meetings','Early December 2026'],['Second round data room access','December 2026'],['Letters of intent due','Mid January 2027'],['Target closing','March 2027']]],
+  ['h2','Indications should address'],['ul',['Enterprise value and form of consideration.','Sources of financing and any conditions.','Plans for management and employees.','Remaining diligence and expected timing.']]]},
+];
+const SENT=['Amounts are presented in US dollars and are unaudited unless noted otherwise.','The schedule ties to the general ledger as of the most recent month end.','Supporting detail is available on request through the request list.','Balances have been reviewed by management and reflect all known adjustments.','Items marked with an asterisk are estimates pending final invoices.','No material changes have occurred since the date of this document.','Terms are summarised for convenience and the signed agreement governs.','Counterparty names are shown as provided by the Company.'];
+const HEADS=['Summary','Detail','Schedule','Terms','Notes','Supporting information','Reconciliation'];
+function genericPages(f){
+  const r=rng(hashStr(f.id)),out=[];
+  for(let p=1;p<=Math.max(1,f.pages);p++){
+    const b=[];
+    if(f.uploaded)b.push(['ph','This file was added in the prototype. In the real build the server renders its actual pages here after the checks pass.']);
+    if(f.scan&&p===1)b.push(['ph','Scanned original. Text was extracted on upload so this document is searchable.']);
+    for(let k=0;k<3;k++){b.push(['h2',HEADS[(r()*HEADS.length)|0]]);b.push(['p',[0,1,2].map(()=>SENT[(r()*SENT.length)|0]).join(' ')])}
+    if(r()<0.7)b.push(['table',['Item','Reference','Amount'],[1,2,3,4].map(n=>['Line '+n,'Ref '+(1000+(r()*9000|0)),(r()*900+20).toFixed(1)])]);
+    out.push({t:p===1?f.name.replace(/\.\w+$/,''):f.name.replace(/\.\w+$/,'')+', continued',b});
+  }
+  return out;
+}
+const pagesOf=f=>f.id==='cim'?CIM:(f._pages||(f._pages=genericPages(f)));
+function blockHTML(b){
+  const [k,a,c]=b;
+  if(k==='p')return`<p>${esc(a)}</p>`;
+  if(k==='h2')return`<h2>${esc(a)}</h2>`;
+  if(k==='ph')return`<div class="ph">${esc(a)}</div>`;
+  if(k==='ul')return`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(k==='kp')return`<div class="kp">${a.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`;
+  if(k==='bars'){const mx=Math.max(...a.map(x=>x[1]));return`<h2>${esc(c)}</h2>`+a.map(x=>`<div class="br"><span>${esc(x[0])}</span><span><i style="width:${x[1]/mx*100}%"></i></span><span>${x[1]}</span></div>`).join('')}
+  if(k==='table')return`<table><tr>${a.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${c.map(row=>{const tot=row[row.length-1]==='tot';const cells=tot?row.slice(0,-1):row;return`<tr class="${tot?'tot':''}">${a.map((_,n)=>`<td>${esc(cells[n]??'')}</td>`).join('')}</tr>`}).join('')}</table>`;
+  return'';
+}
+function pageEl(f,p){
+  const d=pagesOf(f)[p-1],room=ROOMS[roomOf(f)];
+  if(d.cover)return h(`<div class="pg" data-p="${p}"><div class="cover"><p>${esc(d.s)}</p><h1>${esc(d.t)}</h1><div class="rule"></div><p>${esc(d.d)}</p><p style="margin-top:300px;font-size:11px">Strictly private and confidential</p></div></div>`);
+  return h(`<div class="pg" data-p="${p}"><div class="pgh"><span>${esc(room.name)}</span><span>Confidential</span></div><div class="pgc"><h1>${esc(d.t)}</h1>${d.b.map(blockHTML).join('')}</div><div class="pgf"><span>${esc(f.name.replace(/\.\w+$/,''))}</span><span>${p}</span></div></div>`);
+}
+const pageText=(f,p)=>{const d=pagesOf(f)[p-1];return d.cover?[d.t,d.s,d.d].join(' '):[d.t,...d.b.map(b=>b[0]==='table'?[b[1],...b[2]].flat().join(' '):Array.isArray(b[1])?b[1].flat().join(' '):b[1])].join(' ')};
+const pageTitle=(f,p)=>pagesOf(f)[p-1].t;
+function miniPage(f,p,w){const z=w/816;const el=pageEl(f,p);el.style.cssText=`transform:scale(${z});transform-origin:0 0;position:absolute;left:0;top:0`;const wrap=h(`<div class="mini" style="width:${w}px;height:${Math.round(1056*z)}px;position:relative;overflow:hidden;background:#fff"></div>`);wrap.append(el);return wrap}
+
+/* ---------- spreadsheets ---------- */
+const SHEETS={
+ fy:[{name:'P&L',rows:[['Willow Mechanical Services, LLC','','',''],['Income statement, $ thousands','FY2022','FY2023','FY2024'],['Maintenance agreements','9,420','11,170','13,060'],['Repair service','7,230','8,030','8,800'],['Replacement projects','5,250','5,900','6,540'],['Total revenue','21,900','25,100','28,400'],['Technician labour','8,760','9,910','11,020'],['Materials and equipment','4,930','5,590','6,190'],['Vehicle and fuel','710','810','910'],['Cost of revenue','14,400','16,310','18,120'],['Gross profit','7,500','8,790','10,280'],['Gross margin','34.2%','35.0%','36.2%'],['Salaries and wages','2,480','2,810','3,190'],['Rent and facilities','540','560','610'],['Insurance','410','470','520'],['Marketing','160','190','230'],['Professional fees','240','280','390'],['Other operating expenses','970','1,180','1,440'],['Operating expenses','4,800','5,490','6,380'],['Reported EBITDA','2,700','3,300','3,900'],['Adjustments','400','500','700'],['Adjusted EBITDA','3,100','3,800','4,600'],['Adjusted EBITDA margin','14.2%','15.1%','16.2%']],bold:[5,9,10,18,19,21],head:[1]},
+     {name:'Balance sheet',rows:[['Willow Mechanical Services, LLC','','',''],['Balance sheet, $ thousands','FY2022','FY2023','FY2024'],['Cash','1,120','1,480','1,910'],['Accounts receivable','3,240','3,690','4,170'],['Inventory','610','700','760'],['Prepaid and other','280','310','350'],['Total current assets','5,250','6,180','7,190'],['Vehicles and equipment, net','2,130','2,340','2,580'],['Total assets','7,380','8,520','9,770'],['Accounts payable','1,640','1,850','2,060'],['Deferred revenue','920','1,090','1,280'],['Accrued liabilities','780','860','950'],['Equipment loans','1,150','1,020','880'],['Total liabilities','4,490','4,820','5,170'],['Members\' equity','2,890','3,700','4,600'],['Total liabilities and equity','7,380','8,520','9,770']],bold:[6,8,13,15],head:[1]}],
+};
+function sheetsOf(f){
+  if(SHEETS[f.id])return SHEETS[f.id];
+  if(f._sheets)return f._sheets;
+  const r=rng(hashStr(f.id)),cols=f.id==='ttm'?['Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26']:['Column B','Column C','Column D','Column E'];
+  const labels=f.id==='ttm'?['Maintenance agreements','Repair service','Replacement projects','Total revenue','Cost of revenue','Gross profit','Operating expenses','EBITDA']:['Line 1','Line 2','Line 3','Line 4','Line 5','Line 6','Line 7','Line 8','Line 9','Line 10','Line 11','Line 12'];
+  const rows=[[f.name.replace(/\.\w+$/,''),...cols.map(()=> '')],['$ thousands',...cols]];
+  for(const l of labels)rows.push([l,...cols.map(()=>Math.round(200+r()*2400).toLocaleString('en-US'))]);
+  return f._sheets=[{name:'Sheet1',rows,bold:f.id==='ttm'?[5,7,9]:[],head:[1]}];
+}
+const ORGSVG=`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="Helvetica,Arial,sans-serif" font-size="13"><rect width="760" height="420" fill="#fff"/><g fill="#f3f5f9" stroke="#0e2748" stroke-width="1.2"><rect x="280" y="30" width="200" height="56" rx="6"/><rect x="280" y="150" width="200" height="56" rx="6"/><rect x="60" y="290" width="190" height="56" rx="6"/><rect x="285" y="290" width="190" height="56" rx="6"/><rect x="510" y="290" width="190" height="56" rx="6"/></g><g stroke="#0e2748" stroke-width="1.2" fill="none"><path d="M380 86v64M380 206v40M155 246h450M155 246v44M380 246v44M605 246v44"/></g><g fill="#0e2748" text-anchor="middle"><text x="380" y="54" font-weight="bold">Founder and family trust</text><text x="380" y="72" font-size="11">100% of membership interests</text><text x="380" y="174" font-weight="bold">Willow Mechanical Services, LLC</text><text x="380" y="192" font-size="11">Texas, operating company</text><text x="155" y="314" font-weight="bold">Willow Fleet Leasing, LLC</text><text x="155" y="332" font-size="11">Owns 61 vehicles</text><text x="380" y="314" font-weight="bold">Willow Controls, LLC</text><text x="380" y="332" font-size="11">Dormant</text><text x="605" y="314" font-weight="bold">WMS Real Estate, LLC</text><text x="605" y="332" font-size="11">Excluded from the transaction</text></g></svg>`;
+/* ---------- leak tracing mark ----------
+   Two layers are drawn over every page a person sees:
+   1. A visible tiled line with their email, a view code and the time (deterrent).
+   2. A dot code: the 40-bit view code plus a 24-bit check, repeated in a 10 x 10 cell
+      tile every 70 px, so any crop bigger than one tile holds a full copy.
+   The decoder below is real: it is handed only the pixels of a crop, finds the dot grid,
+   votes across every repeated tile, finds the tile origin from its sync row and column,
+   and verifies the check bits before naming anyone. */
+const MK={P:7,N:10,DOT:[47,91,234],A:0.05};
+function codeBits(code){const b=[];for(const ch of code){const v=B32.indexOf(ch);for(let k=4;k>=0;k--)b.push(v>>k&1)}return b}
+function checkBits(code){let x=hashStr('surge-vdr:'+code);x^=x>>>13;const b=[];for(let k=23;k>=0;k--)b.push(x>>>k&1);return b}
+function bitsCode(b){let s='';for(let k=0;k<40;k+=5)s+=B32[b[k]<<4|b[k+1]<<3|b[k+2]<<2|b[k+3]<<1|b[k+4]];return s}
+function tileOf(code){
+  const N=MK.N,d=[...codeBits(code),...checkBits(code)],t=[...Array(N)].map(()=>Array(N).fill(0));
+  for(let k=0;k<N;k++){t[0][k]=1;t[k][0]=1}
+  for(let r=1;r<=8;r++)for(let c=1;c<=8;c++)t[r][c]=d[(r-1)*8+(c-1)];
+  for(let r=1;r<=8;r++)t[r][9]=1-t[r][1];
+  for(let c=1;c<=8;c++)t[9][c]=1-t[1][c];
+  t[9][9]=0;return t;
+}
+function drawMark(cv,w,h,o){
+  const s=o.scale||1;cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.style.width=w+'px';cv.style.height=h+'px';
+  const x=cv.getContext('2d');x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,w,h);
+  const B=!!o.blend,ink=B?'255,255,255':'40,40,40';cv.style.mixBlendMode=B?'difference':'';
+  if(o.text!==false){
+    x.save();x.font='500 11px Helvetica,Arial,sans-serif';x.fillStyle=`rgba(${ink},${o.ta||0.05})`;
+    x.translate(w/2,h/2);x.rotate(-0.34);
+    const tw=x.measureText(o.label).width+56,R=Math.hypot(w,h)/2+40;
+    for(let y=-R,row=0;y<R;y+=72,row++)for(let px=-R-(row%3)*tw/3;px<R;px+=tw)x.fillText(o.label,px,y);
+    x.restore();
+    x.font='7.5px Helvetica,Arial,sans-serif';x.fillStyle=`rgba(${ink},.32)`;
+    const line=(o.label+'   ').repeat(Math.min(40,Math.ceil(w/Math.max(40,x.measureText(o.label+'   ').width))+1));
+    x.fillText(line,8,h-9);x.fillText(line,-40,11);
+  }
+  if(o.dots!==false){
+    const t=tileOf(o.code),{P,N,DOT}=MK;
+    x.fillStyle=`rgba(${B?DOT.map(v=>255-v):DOT},${o.reveal?0.85:MK.A})`;
+    for(let r=0,y=3;y<h-1;y+=P,r++)for(let c=0,px=3;px<w-1;px+=P,c++)if(t[r%N][c%N])x.fillRect(px,y,2,2);
+  }
+}
+function decodeMark(img){
+  const {width:w,height:hh,data:d}=img,{P,N}=MK,T=4;
+  const on=(x,y)=>{const k=(y*w+x)*4;return d[k+3]*Math.max(0,d[k+2]-d[k])/255>T};
+  if(w<P*N||hh<P*N)return{err:'small'};
+  let best=0,bx=0,by=0;
+  for(let oy=0;oy<P;oy++)for(let ox=0;ox<P;ox++){let s=0;for(let y=oy;y<hh;y+=P)for(let x=ox;x<w;x+=P)if(on(x,y))s++;if(s>best){best=s;bx=ox;by=oy}}
+  if(best<20)return{err:'nomark'};
+  const C=Math.floor((w-1-bx)/P)+1,Rr=Math.floor((hh-1-by)/P)+1;
+  /* a leak often includes background beyond the page edge: keep only the block of rows and columns that carry dots */
+  const g=[...Array(Rr)].map((_,j)=>[...Array(C)].map((_,k)=>on(bx+k*P,by+j*P)?1:0));
+  const rowHas=g.map(r=>r.some(v=>v)),colHas=[...Array(C)].map((_,k)=>g.some(r=>r[k]));
+  const j0=rowHas.indexOf(true),j1=rowHas.lastIndexOf(true),k0=colHas.indexOf(true),k1=colHas.lastIndexOf(true);
+  const rows=j1-j0+1,cols=k1-k0+1;
+  if(cols<N||rows<N)return{err:'small'};
+  const one=[...Array(N)].map(()=>Array(N).fill(0)),tot=[...Array(N)].map(()=>Array(N).fill(0));
+  for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){tot[j%N][k%N]++;if(g[j0+j][k0+k])one[j%N][k%N]++}
+  let agree=0;const maj=one.map((r,j)=>r.map((v,k)=>{const n=tot[j][k];agree+=Math.max(v,n-v)/n;return v*2>n?1:0}));
+  const r0=maj.findIndex(r=>r.every(v=>v)),c0=[...Array(N).keys()].find(c=>maj.every(r=>r[c]));
+  if(r0<0||c0===undefined)return{err:'nosync',cells:rows*cols};
+  const t=[...Array(N)].map((_,r)=>[...Array(N)].map((_,c)=>maj[(r+r0)%N][(c+c0)%N]));
+  const bits=[];for(let r=1;r<=8;r++)for(let c=1;c<=8;c++)bits.push(t[r][c]);
+  const code=bitsCode(bits),ck=checkBits(code),ok=ck.every((v,k)=>v===bits[40+k]);
+  return{code,ok,tile:t,copies:Math.floor(rows/N)*Math.floor(cols/N),cells:rows*cols,agree:agree/(N*N),err:ok?null:'check'};
+}
+/* ---------- state ---------- */
+const S={view:'home',room:'willow',rtab:'files',folder:'fin',sel:new Set(),anchor:null,cur:null,sort:{k:'idx',d:1},filt:'',
+  tabs:[],active:'main',split:null,viewAs:null,insp:true,pos:{},reveal:false,actf:'all',paused:new Set(),newOnly:false,saved:null};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('vdr:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('vdr:'+k,JSON.stringify(v))}catch(e){}}};
+S.pos=store.get('pos',null)||{cim:{p:8,t:3},fy:{p:1,t:2},pipe:{p:2,t:1}};
+const who=()=>S.viewAs?(members(S.viewAs).find(p=>p.st==='active')||members(S.viewAs)[0]):ME;
+const staff=()=>!S.viewAs;
+const myLevel=f=>staff()?'orig':level(f.folder,S.viewAs);
+const visibleFiles=fo=>filesIn(fo).filter(f=>staff()||canSee(f,S.viewAs));
+const visibleFolders=room=>FOLDERS.filter(f=>f.room===room&&(staff()||level(f.id,S.viewAs)!=='none'));
+const myRooms=()=>Object.keys(ROOMS).filter(r=>staff()||group(S.viewAs).room===r);
+const SK={};
+function mySess(doc){const u=who().id,k=u+':'+doc;if(!SK[k]){SK[k]={code:newCode(),user:u,doc,at:new Date(NOW),ip:who().ip,dev:who().dev,pages:{},live:true};SESS.push(SK[k])}return SK[k]}
+
+/* ---------- small ui kit ---------- */
+function toast(msg,undo){
+  const t=h(`<div class="toast"><span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}</div>`);
+  if(undo)$('button',t).onclick=()=>{undo();t.remove();renderAll()};
+  $('#toasts').append(t);setTimeout(()=>t.remove(),undo?7000:3600);
+}
+function closeLayer(){$('#layer').innerHTML=''}
+function menu(at,items){
+  closeLayer();
+  const m=h('<div class="menu"></div>');
+  for(const it of items){
+    if(!it)continue;
+    if(it==='-'){m.append(h('<hr>'));continue}
+    if(it.head){m.append(h(`<div class="mh">${esc(it.head)}</div>`));continue}
+    const b=h(`<button class="${it.danger?'d':''}">${it.icon?i(it.icon):''}<span>${esc(it.label)}</span>${it.hint?`<small>${esc(it.hint)}</small>`:''}</button>`);
+    b.onclick=()=>{closeLayer();it.fn()};m.append(b);
+  }
+  $('#layer').append(m);
+  const r=at.getBoundingClientRect?at.getBoundingClientRect():{left:at.x,bottom:at.y,top:at.y,right:at.x};
+  const mw=m.offsetWidth,mh=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.left,innerWidth-mw-8))+'px';
+  m.style.top=(r.bottom+mh+8>innerHeight?Math.max(8,r.top-mh-4):r.bottom+4)+'px';
+}
+function modal(html,wide){
+  closeLayer();
+  const s=h(`<div class="scrim"><div class="modal ${wide?'w':''}" role="dialog" aria-modal="true">${html}</div></div>`);
+  s.addEventListener('mousedown',e=>{if(e.target===s)closeLayer()});
+  $('#layer').append(s);const f=$('input,select,textarea',s);f&&f.focus();return s;
+}
+document.addEventListener('mousedown',e=>{if($('#layer .menu')&&!e.target.closest('.menu'))closeLayer()},true);
+const pill=(st,f)=>({pub:'<span class="pill g"><i></i>Published</span>',unpub:'<span class="pill a"><i></i>Unpublished</span>',review:'<span class="pill b"><i></i>Needs review</span>',
+  blocked:'<span class="pill r"><i></i>Blocked</span>',checking:`<span class="pill b" title="${esc(STEPS[f?.step??0])}"><span class="spin"></span>Checking ${(f?.step??0)+1} of ${STEPS.length}</span>`}[st]);
+
+/* ---------- shell ---------- */
+function renderBanner(){
+  const el=$('#banner');
+  if(!S.viewAs){el.innerHTML='';return}
+  const g=group(S.viewAs),p=who();
+  el.innerHTML=`<div class="banner">${i('eye')}<span>Preview: this is exactly what <b>${esc(g.name)}</b> see, shown as ${esc(p.n)} (${esc(ORG[p.org].name)}). Nothing you do here is sent to them.</span><button class="btn sm" data-act="exitPreview">Exit preview</button></div>`;
+}
+function attention(room){
+  const fs=FILES.filter(f=>roomOf(f)===room);
+  return fs.filter(f=>['review','blocked'].includes(f.status)).length;
+}
+function renderSB(){
+  const rooms=myRooms(),p=who();
+  $('#sb').innerHTML=`
+  <div class="brand"><span class="mk">S</span><b>Surge</b><span>Data rooms</span></div>
+  <button class="sbsearch" data-act="palette">${i('search')}<span>Search</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl '}K</kbd></button>
+  <button class="nav ${S.view==='home'?'on':''}" data-act="go" data-v="home">${i('home')}Home</button>
+  <div class="sbh">Rooms${staff()?`<button data-act="newRoom" title="New room" aria-label="New room">${i('plus','s')}</button>`:''}</div>
+  ${rooms.map(r=>`<button class="nav ${S.view==='room'&&S.room===r?'on':''}" data-act="openRoom" data-r="${r}"><span class="st ${ROOMS[r].kind==='Investor room'?'inv':''}"></span><span class="ell">${esc(ROOMS[r].name)}</span>${staff()&&attention(r)?`<span class="ct">${attention(r)}</span>`:''}</button>`).join('')}
+  ${staff()?`<div class="sbh">Tools</div><button class="nav ${S.view==='trace'?'on':''}" data-act="go" data-v="trace">${i('scan')}Trace a leak</button>`:''}
+  <div class="sbfoot">
+    <div class="sess">${i('clock','s')}<span>Locks after 15 min idle</span><button data-act="lock">Lock now</button></div>
+    <button class="me" data-act="meMenu">${av(p)}<span class="t"><span class="ell" style="display:block;font-weight:600">${esc(p.n)}</span><small class="ell">${esc(ORG[p.org].name)}</small></span>${i('more')}</button>
+  </div>`;
+}
+const viewTitle=()=>S.view==='home'?['home','Home']:S.view==='trace'?['scan','Trace a leak']:['folder',ROOMS[S.room].name];
+function renderTabs(){
+  const [ic,tt]=viewTitle();
+  $('#tabs').innerHTML=`<button class="tab main ${S.active==='main'?'on':''}" data-act="tab" data-t="main">${i(ic)}<span class="ell">${esc(tt)}</span></button>`+
+   S.tabs.map(id=>{const f=file(id);return`<div class="tab ${S.active===id?'on':''} ${S.split===id?'sp':''}" data-act="tab" data-t="${id}" title="${esc(f.name)}" role="button" tabindex="0"><span class="fic ${f.type}" style="width:18px;height:18px">${i(f.type,'s')}</span><span class="ell">${esc(f.name)}</span>${S.split===id?'<span class="tag">Right</span>':''}<button class="cl" data-act="closeTab" data-t="${id}" aria-label="Close ${esc(f.name)}">${i('x','s')}</button></div>`}).join('')+
+   (S.tabs.length?`<div class="tabr"><button class="btn sm ${S.split?'on':''}" data-act="splitMenu" title="Show two documents side by side">${i('split')}Side by side</button></div>`:'');
+}
+const VW=new Map();
+function renderStage(){
+  const a=$('#paneA'),b=$('#paneB');
+  a.replaceChildren();
+  if(S.active==='main')renderMain(a);else a.append(viewerEl(S.active));
+  if(S.split&&S.split!==S.active){b.hidden=false;b.replaceChildren(viewerEl(S.split))}else{b.hidden=true;b.replaceChildren()}
+  for(const id of [S.active,S.split])if(id&&id!=='main'&&VW.has(id))VW.get(id).shown();
+}
+function renderMain(el){
+  if(S.view==='home')renderHome(el);else if(S.view==='trace')renderTrace(el);else renderRoom(el);
+}
+function renderAll(){renderBanner();renderSB();renderTabs();renderStage()}
+function refreshMain(){renderSB();renderTabs();if(S.active==='main'){const a=$('#paneA');a.replaceChildren();renderMain(a)}}
+
+function openDoc(id,side){
+  const f=file(id);
+  if(f.status==='blocked'){toast('This file is blocked and cannot be opened: '+f.reason);return}
+  if(f.status==='checking'){toast('Still being checked. It opens as soon as the pages are rendered.');return}
+  if(!S.tabs.includes(id))S.tabs.push(id);
+  if(side&&S.active!=='main'&&S.active!==id)S.split=id;else{if(S.split===id)S.split=null;S.active=id}
+  renderTabs();renderStage();
+}
+function closeTab(id){
+  const k=S.tabs.indexOf(id);if(k<0)return;
+  S.tabs.splice(k,1);VW.get(id)?.destroy();VW.delete(id);
+  if(S.split===id)S.split=null;
+  if(S.active===id)S.active=S.tabs[k]||S.tabs[k-1]||'main';
+  if(S.split===S.active)S.split=null;
+  renderTabs();renderStage();
+}
+function resetViewers(){for(const v of VW.values())v.destroy();VW.clear()}
+
+/* ---------- actions (every clickable thing routes here) ---------- */
+const ACT={
+  go:t=>{S.view=t.dataset.v;S.active='main';renderAll()},
+  openRoom:t=>{S.view='room';S.room=t.dataset.r;S.rtab=t.dataset.tab||'files';S.folder=visibleFolders(S.room)[0]?.id;S.sel.clear();S.cur=null;S.active='main';renderAll()},
+  tab:(t,e)=>{if(e.target.closest('.cl'))return;S.active=t.dataset.t;if(S.split===S.active)S.split=null;renderTabs();renderStage()},
+  closeTab:t=>closeTab(t.dataset.t),
+  splitMenu:t=>{
+    const others=S.tabs.filter(x=>x!==S.active);
+    if(S.active==='main'){toast('Open a document first, then choose the second one to place beside it.');return}
+    menu(t,[{head:'Show beside '+file(S.active).name.slice(0,28)},...others.map(x=>({label:file(x).name,icon:file(x).type,fn:()=>{S.split=x;renderTabs();renderStage()}})),
+      !others.length&&{label:'Open another document to compare',icon:'folder',fn:()=>{S.active='main';renderTabs();renderStage()}},
+      S.split&&'-',S.split&&{label:'Close side by side',icon:'x',fn:()=>{S.split=null;renderTabs();renderStage()}}]);
+  },
+  exitPreview:()=>setViewAs(null),
+  lock:()=>lockNow(),
+  palette:()=>openPalette(),
+  meMenu:t=>menu(t,[
+    {label:document.documentElement.dataset.theme==='dark'?'Light appearance':'Dark appearance',icon:'moon',fn:()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark';store.set('theme',d.dataset.theme)}},
+    {label:'Lock now',icon:'lock',fn:lockNow},
+    staff()&&'-',staff()&&{head:'Preview as an outside group'},
+    ...(staff()?GROUPS.filter(g=>g.room===S.room).map(g=>({label:g.name,icon:'eye',fn:()=>setViewAs(g.id)})):[]),
+    !staff()&&{label:'Exit preview',icon:'x',fn:()=>setViewAs(null)},
+  ]),
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act]){ACT[t.dataset.act](t,e)}});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
+  if(e.key==='Escape'){if($('#layer').children.length){closeLayer();return}if(S.sel.size&&S.active==='main'){S.sel.clear();refreshMain()}}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tab[role=button]')){e.preventDefault();e.target.click()}
+});
+function setViewAs(g){
+  if(g){S.saved={tabs:[...S.tabs],active:S.active,split:S.split,view:S.view,rtab:S.rtab,folder:S.folder};S.viewAs=g;S.room=group(g).room;S.view='room';S.rtab='files';S.folder=visibleFolders(S.room)[0]?.id}
+  else{S.viewAs=null;Object.assign(S,S.saved||{});S.saved=null}
+  resetViewers();if(g){S.tabs=[];S.active='main';S.split=null}
+  S.sel.clear();S.cur=null;renderAll();
+}
+/* ---------- home ---------- */
+function renderHome(el){
+  const recent=Object.entries(S.pos).filter(([id])=>file(id)&&(staff()||canSee(file(id),S.viewAs))).sort((a,b)=>b[1].t-a[1].t).slice(0,3);
+  const cont=recent.length?recent.map(([id,p])=>[id,p.p]):visibleFolders(S.room).flatMap(f=>visibleFiles(f.id)).slice(0,3).map(f=>[f.id,1]);
+  const att=[];
+  if(staff()){
+    const rv=FILES.filter(f=>f.status==='review');if(rv.length)att.push(['inbox','b',`${rv.length} uploaded files are waiting for your review`,'Project Willow, Seller uploads','inbox']);
+    const bl=FILES.filter(f=>f.status==='blocked');if(bl.length)att.push(['alert','r',`${bl.length} upload was blocked`,bl[0].name+': '+bl[0].reason,bl[0].folder]);
+    const un=FILES.filter(f=>f.status==='unpub');if(un.length)att.push(['eyeoff','a',`${un.length} files are unpublished`,'Nobody outside Surge can see them yet','fin']);
+    if(!S.paused.has('marcus'))att.push(['activity','r','Marcus Bell read 12 pages in 36 seconds','Northgate Capital, 3 h ago. Review in Activity','@activity']);
+    att.push(['clock','a','Lender access expires in 30 days','3 people in Project Willow','@access']);
+  }
+  el.append(h(`<div class="pagew narrow"><div>
+    <h1 style="font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0 0 2px">Home</h1>
+    <div class="mute">${fmtD(NOW)} 2026. ${staff()?'3 rooms, '+PEOPLE.filter(p=>p.st==='active').length+' outside people with access.':'You have access to '+esc(ROOMS[S.room].name)+'.'}</div>
+    <h2 class="sh">Continue where you left off</h2>
+    <div class="hgrid" id="cont"></div>
+    ${att.length?`<h2 class="sh">Needs attention</h2><div class="card">${att.map(a=>`<button class="att" data-act="attn" data-to="${a[4]}"><span class="dotc pill ${a[1]}" style="padding:0">${i(a[0])}</span><span class="grow"><b style="font-weight:600;display:block">${esc(a[2])}</b><span class="mute">${esc(a[3])}</span></span>${i('chev')}</button>`).join('')}</div>`:''}
+    <h2 class="sh">Recent activity</h2>
+    <div class="card"><table class="dt"><tbody>${EVENTS.filter(e=>staff()||e.who===who().id).slice(0,6).map(evRow).join('')}</tbody></table></div>
+  </div></div>`));
+  const c=$('#cont',el);
+  for(const [id,p] of cont){const f=file(id);if(!f)continue;const n=Math.max(1,f.pages);
+    const b=h(`<button class="cont" data-act="open" data-f="${id}"><span class="th"></span><span class="grow"><b class="ell">${esc(f.name)}</b><span class="mute">${esc(ROOMS[roomOf(f)].name)} · ${f.type==='pdf'?`page ${p} of ${n}`:f.type==='xlsx'?'spreadsheet':'image'}</span><span class="pr"><i style="width:${Math.round(p/n*100)}%"></i></span></span></button>`);
+    $('.th',b).append(f.type==='pdf'?miniPage(f,Math.min(p,n),54):h(`<span class="fic ${f.type}">${i(f.type)}</span>`));c.append(b)}
+}
+ACT.attn=t=>{const to=t.dataset.to;S.view='room';S.room='willow';S.active='main';if(to[0]==='@'){S.rtab=to.slice(1)}else{S.rtab='files';S.folder=to}S.sel.clear();renderAll()};
+ACT.open=(t,e)=>openDoc(t.dataset.f,e&&(e.altKey));
+const evIcon={view:'eye',download:'download',upload:'upload',access:'shield',alert:'alert'};
+function evRow(e){const p=person(e.who);return`<tr><td style="width:150px" class="mute num">${fmtD(e.at)}, ${fmtT(e.at)}</td><td style="width:210px"><span class="who">${av(p,'sm')}<span class="t"><span class="ell">${esc(p.n)}</span></span></span></td><td><span style="display:flex;gap:8px;align-items:center" class="${e.type==='alert'?'n':''}">${i(evIcon[e.type]||'activity')}<span class="grow ell">${esc(e.text)}</span></span></td><td class="mute ell" style="width:30%">${esc(e.detail||'')}${e.code?` <span class="mono faint">${codeFmt(e.code)}</span>`:''}</td></tr>`}
+
+/* ---------- room ---------- */
+function renderRoom(el){
+  const r=ROOMS[S.room],reqN=REQS.filter(q=>q.room===S.room&&q.status!=='accepted').length;
+  const tabs=staff()?[['files','Files'],['access','Access'],['requests','Requests',reqN],['activity','Activity']]:[['files','Files']];
+  el.append(h(`<div class="rh"><h1>${esc(r.name)}</h1><span class="pill ${r.kind==='Investor room'?'':'g'}">${r.kind==='Investor room'?'':'<i></i>'}${esc(r.stage)}</span><span class="sub ell grow">${esc(r.sub)}</span>
+    ${staff()&&r.portal?`<span class="portal" title="This room only sends events to the deal record in the Surge portal. It cannot read anything from the portal.">${i('link','s')}Deal ${r.portal} · sends events only</span>`:''}
+    ${staff()?`<button class="btn" data-act="viewAsMenu">${i('eye')}View as${i('down','s')}</button><button class="btn dark" data-act="share">${i('userplus')}Invite people</button>`:''}</div>`));
+  el.append(h(`<div class="rtabs">${tabs.map(t=>`<button class="${S.rtab===t[0]?'on':''}" data-act="rtab" data-t="${t[0]}">${t[1]}${t[2]?`<span class="n">${t[2]}</span>`:''}</button>`).join('')}</div>`));
+  const body=h('<div class="rbody"></div>');el.append(body);
+  ({files:renderFiles,access:renderAccess,requests:renderRequests,activity:renderActivity}[S.rtab]||renderFiles)(body);
+}
+ACT.rtab=t=>{S.rtab=t.dataset.t;refreshMain()};
+ACT.viewAsMenu=t=>menu(t,[{head:'See this room as'},...GROUPS.filter(g=>g.room===S.room).map(g=>({label:g.name,hint:members(g.id).length+' people',icon:'eye',fn:()=>setViewAs(g.id)}))]);
+
+/* ---------- files tab ---------- */
+function sortedFiles(){
+  let fs=visibleFiles(S.folder);
+  if(S.filt)fs=fs.filter(f=>f.name.toLowerCase().includes(S.filt.toLowerCase()));
+  if(S.newOnly)fs=fs.filter(f=>f.isnew);
+  const {k,d}=S.sort,key={idx:f=>filesIn(f.folder).indexOf(f),name:f=>f.name.toLowerCase(),mod:f=>f.mod,views:f=>-engagement(f.id).length,status:f=>f.status}[k];
+  return [...fs].sort((a,b)=>(key(a)>key(b)?1:key(a)<key(b)?-1:0)*d);
+}
+function renderFiles(body){
+  const fo=folder(S.folder),folders=visibleFolders(S.room),fs=fo?sortedFiles():[],lv=fo&&!staff()?level(fo.id,S.viewAs):null;
+  const tree=h(`<div class="tree">${folders.map(f=>{const n=visibleFiles(f.id).length,internal=staff()&&!GROUPS.some(g=>g.room===S.room&&level(f.id,g.id)!=='none');
+    return`<button class="fold ${f.id===S.folder?'on':''}" data-act="folder" data-f="${f.id}">${i(f.inbox?'inbox':'folder')}<span class="ell">${esc(f.name)}</span><span class="c">${internal?`<span title="No outside group can see this folder">${i('eyeoff','s')}</span>`:''}${n}</span></button>`}).join('')}
+    ${staff()?`<button class="fold faint" data-act="newFolder">${i('plus')}New folder</button>`:''}</div>`);
+  const th=(k,l,w,c='')=>`<th class="s ${c}" data-act="sort" data-k="${k}" ${w?`style="width:${w}px"`:''}>${l}${S.sort.k===k?(S.sort.d>0?' ↑':' ↓'):''}</th>`;
+  const list=h(`<div class="list">
+    <div class="ltools"><div class="crumb"><span class="ell">${esc(ROOMS[S.room].name)}</span>${i('chev','s')}<b class="ell">${esc(fo?fo.name:'')}</b>${lv?`<span class="pill">${LEVELS[lv]}</span>`:''}</div><span class="grow"></span>
+      ${!staff()?`<button class="btn sm ${S.newOnly?'on':''}" data-act="newOnly">New since your last visit</button>`:''}
+      <label class="find">${i('search')}<input id="filt" placeholder="Filter this folder" value="${esc(S.filt)}"></label>
+      ${staff()?`<button class="btn" data-act="upload">${i('upload')}Upload</button><button class="btn ic ${S.insp?'on':''}" data-act="toggleInsp" title="Details panel" aria-label="Details panel">${i('panel')}</button>`:lv==='up'?`<button class="btn dark" data-act="upload">${i('upload')}Upload files</button>`:''}
+    </div>
+    <div class="scroll grow"><table class="ft ${S.sel.size?'any':''}"><thead><tr>${staff()?'<th class="ck"><input type="checkbox" id="all" aria-label="Select all"></th>':''}${th('idx','Name')}${staff()?th('status','Status',132):''}${staff()?'<th style="width:160px">Who can see it</th>':''}<th class="c-sz" style="width:88px">Size</th>${th('mod','Updated',88)}${staff()?th('views','Opened by',148,'c-op'):''}</tr></thead>
+      <tbody>${fs.map(fileRow).join('')}</tbody></table>
+      ${fs.length?'':`<div class="empty"><b>${S.filt||S.newOnly?'Nothing matches':'This folder is empty'}</b>${S.filt||S.newOnly?'Clear the filter to see every file.':staff()||lv==='up'?'Drop files here or use Upload. Every file is checked before anyone can open it.':'Files appear here when Surge publishes them.'}</div>`}
+    </div>
+    <div class="dropz"><div><b>Drop to upload into ${esc(fo?fo.name:'')}</b>Files are checked and stay unpublished until you publish them.</div></div>
+    ${staff()&&S.sel.size>1?`<div class="bulk"><b>${S.sel.size} selected</b><button data-act="bulkPub" data-on="1">${i('eye')}Publish</button><button data-act="bulkPub" data-on="0">${i('eyeoff')}Unpublish</button><button data-act="bulkRemove">${i('trash')}Remove</button><button data-act="clearSel" aria-label="Clear selection">${i('x')}</button></div>`:''}
+  </div>`);
+  body.append(tree,list);
+  if(staff()&&S.insp){const ins=h('<div class="insp"></div>');body.append(ins);renderInsp(ins)}
+  const fi=$('#filt',list);fi.oninput=()=>{S.filt=fi.value;const tb=$('tbody',list);tb.innerHTML=sortedFiles().map(fileRow).join('')};
+  const all=$('#all',list);if(all){all.checked=fs.length&&fs.every(f=>S.sel.has(f.id));all.onchange=()=>{S.sel=new Set(all.checked?fs.map(f=>f.id):[]);refreshMain()}}
+  if(staff()||lv==='up'){
+    list.addEventListener('dragover',e=>{e.preventDefault();list.classList.add('drag')});
+    list.addEventListener('dragleave',e=>{if(!list.contains(e.relatedTarget))list.classList.remove('drag')});
+    list.addEventListener('drop',e=>{e.preventDefault();list.classList.remove('drag');addUploads([...e.dataTransfer.files])});
+  }
+  list.addEventListener('contextmenu',e=>{const tr=e.target.closest('tr.row');if(!tr)return;e.preventDefault();if(!S.sel.has(tr.dataset.f)){S.sel=new Set([tr.dataset.f]);S.cur=tr.dataset.f;refreshMain()}fileMenu({x:e.clientX,y:e.clientY},file(tr.dataset.f))});
+  list.tabIndex=-1;
+  list.addEventListener('keydown',e=>{
+    if(e.target.matches('input'))return;const ids=sortedFiles().map(f=>f.id);let k=ids.indexOf(S.cur);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();k=Math.max(0,Math.min(ids.length-1,k+(e.key==='ArrowDown'?1:-1)));S.cur=ids[k];S.sel=new Set([ids[k]]);S.anchor=ids[k];refreshMain();$('#paneA .list')?.focus()}
+    if(e.key==='Enter'&&S.cur){openDoc(S.cur)}
+    if((e.metaKey||e.ctrlKey)&&e.key==='a'&&staff()){e.preventDefault();S.sel=new Set(ids);refreshMain()}
+  });
+}
+function fileRow(f){
+  const en=engagement(f.id).filter(e=>e.user!=='me'),gs=GROUPS.filter(g=>g.room===roomOf(f)),see=gs.filter(g=>level(f.folder,g.id)!=='none');
+  const whoCell=f.status==='pub'?(see.length?`<span class="gdots">${see.map(g=>`<span class="gd" title="${esc(g.name)}: ${LEVELS[level(f.folder,g.id)]}">${esc(g.name)}</span>`).join('')}</span>`:'<span class="gd none">Surge only</span>'):f.status==='blocked'?'<span class="gd none">Nobody</span>':'<span class="gd none">Surge only</span>';
+  return`<tr class="row ${S.sel.has(f.id)?'sel':''} ${S.cur===f.id?'cur':''}" data-f="${f.id}" data-act="row">
+    ${staff()?`<td class="ck"><input type="checkbox" ${S.sel.has(f.id)?'checked':''} data-ck aria-label="Select ${esc(f.name)}"></td>`:''}
+    <td><span class="fn"><span class="ix">${idx(f)}</span><span class="fic ${f.type}">${i(f.type)}</span><span class="nm">${esc(f.name)}</span>${f.ver>1?`<span class="tag v">v${f.ver}</span>`:''}${f.isnew?'<span class="tag">New</span>':''}${f.repaired&&staff()?'<span class="tag v" title="The file was damaged and was repaired on upload">Repaired</span>':''}</span></td>
+    ${staff()?`<td>${pill(f.status,f)}</td><td>${whoCell}</td>`:''}
+    <td class="mute num c-sz">${f.type==='pdf'&&f.pages?f.pages+' pages':size(f.bytes)}</td><td class="mute">${ago(hrs(f.mod))}</td>
+    ${staff()?`<td class="mute c-op">${en.length?`${en.length} ${en.length===1?'person':'people'}, ${dur(en.reduce((a,e)=>a+e.secs,0))}`:'<span class="faint">Not opened yet</span>'}</td>`:''}</tr>`;
+}
+ACT.row=(t,e)=>{
+  const id=t.dataset.f,ids=sortedFiles().map(f=>f.id);
+  if(e.detail===2&&!e.target.matches('[data-ck]')){openDoc(id,e.altKey);return}
+  if(!staff()){S.cur=id;S.sel=new Set([id]);openDoc(id);return}
+  if(e.shiftKey&&S.anchor){const a=ids.indexOf(S.anchor),b=ids.indexOf(id);S.sel=new Set(ids.slice(Math.min(a,b),Math.max(a,b)+1))}
+  else if(e.metaKey||e.ctrlKey||e.target.matches('[data-ck]')){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);S.anchor=id}
+  else{S.sel=new Set([id]);S.anchor=id}
+  S.cur=id;refreshMain();$('#paneA .list')?.focus();
+};
+ACT.folder=t=>{S.folder=t.dataset.f;S.sel.clear();S.cur=null;S.filt='';refreshMain()};
+ACT.sort=t=>{const k=t.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:1};refreshMain()};
+ACT.toggleInsp=()=>{S.insp=!S.insp;refreshMain()};
+ACT.newOnly=()=>{S.newOnly=!S.newOnly;refreshMain()};
+ACT.clearSel=()=>{S.sel.clear();refreshMain()};
+ACT.upload=()=>$('#filepick').click();
+function setPub(ids,on){
+  const prev=ids.map(id=>[id,file(id).status]),ok=ids.filter(id=>['pub','unpub','review'].includes(file(id).status));
+  if(!ok.length){toast('These files cannot be published yet.');return}
+  ok.forEach(id=>{file(id).status=on?'pub':'unpub'});
+  const gs=GROUPS.filter(g=>g.room===S.room&&['view','dl','orig'].includes(level(file(ok[0]).folder,g.id))).map(g=>g.name);
+  logEv('access','me',`${on?'Published':'Unpublished'} ${ok.length===1?file(ok[0]).name:ok.length+' files'}`,S.room,NOW,{detail:on?(gs.length?'Visible to '+gs.join(' and '):'No outside group has access to this folder'):'Hidden from all outside groups'});
+  refreshMain();
+  toast(on?(gs.length?`Published. ${gs.join(' and ')} can open ${ok.length===1?'it':'them'} now.`:'Published, but no outside group has access to this folder.'):`Unpublished. Outside people can no longer open ${ok.length===1?'it':'them'}.`,()=>{prev.forEach(([id,s])=>file(id).status=s);EVENTS.shift()});
+}
+ACT.pub=t=>setPub([t.dataset.f],t.dataset.on==='1');
+ACT.bulkPub=t=>setPub([...S.sel],t.dataset.on==='1');
+function removeFiles(ids){const keep=FILES;FILES=FILES.filter(f=>!ids.includes(f.id));ids.forEach(id=>S.tabs.includes(id)&&closeTab(id));S.sel.clear();S.cur=null;refreshMain();toast(`Moved ${ids.length===1?'1 file':ids.length+' files'} to the room's bin. Kept for 30 days.`,()=>{FILES=keep})}
+ACT.bulkRemove=()=>removeFiles([...S.sel]);
+function fileMenu(at,f){
+  const many=S.sel.size>1;
+  menu(at,many?[{label:`Publish ${S.sel.size} files`,icon:'eye',fn:()=>setPub([...S.sel],true)},{label:`Unpublish ${S.sel.size} files`,icon:'eyeoff',fn:()=>setPub([...S.sel],false)},'-',{label:'Move to bin',icon:'trash',danger:true,fn:()=>removeFiles([...S.sel])}]:[
+    {label:'Open',icon:'eye',hint:'Enter',fn:()=>openDoc(f.id)},
+    {label:'Open beside the current document',icon:'split',hint:'Alt click',fn:()=>openDoc(f.id,true)},'-',
+    f.status==='pub'?{label:'Unpublish',icon:'eyeoff',fn:()=>setPub([f.id],false)}:['unpub','review'].includes(f.status)?{label:'Publish',icon:'eye',fn:()=>setPub([f.id],true)}:null,
+    {label:'Rename',icon:'file',fn:()=>renameFile(f)},
+    {label:'Copy link for people with access',icon:'link',fn:()=>copy(`https://rooms.surgepe.example/${S.room}/${f.id}`,'Link copied. It only works for people who already have access.')},'-',
+    {label:'Move to bin',icon:'trash',danger:true,fn:()=>removeFiles([f.id])}]);
+}
+function copy(text,msg){try{navigator.clipboard?.writeText(text)}catch(e){}toast(msg)}
+function renameFile(f){
+  const ext=(f.name.match(/\.\w+$/)||[''])[0];
+  const m=modal(`<header><h2>Rename</h2></header><div class="mb"><label class="fld"><span>Name</span><input class="inp" id="rn" value="${esc(f.name.replace(/\.\w+$/,''))}"></label><div class="mute">The index number ${idx(f)} and the file's history stay the same.</div></div><footer><span class="grow"></span><button class="btn" data-act="closeLayer">Cancel</button><button class="btn dark" id="ok">Rename</button></footer>`);
+  const go=()=>{const v=$('#rn',m).value.trim();if(!v)return;const old=f.name;f.name=v+ext;closeLayer();renderAll();toast('Renamed.',()=>{f.name=old})};
+  $('#ok',m).onclick=go;$('#rn',m).onkeydown=e=>{if(e.key==='Enter')go()};$('#rn',m).select();
+}
+ACT.closeLayer=()=>closeLayer();
+ACT.newFolder=()=>{
+  const m=modal(`<header><h2>New folder</h2></header><div class="mb"><label class="fld"><span>Name</span><input class="inp" id="nf" placeholder="06 Insurance"></label><div class="note">New folders start with no outside access. You choose who sees them on the Access tab.</div></div><footer><span class="grow"></span><button class="btn" data-act="closeLayer">Cancel</button><button class="btn dark" id="ok">Create folder</button></footer>`);
+  const go=()=>{const v=$('#nf',m).value.trim();if(!v)return;const id='f'+Date.now();FOLDERS.splice(FOLDERS.findIndex(f=>f.room===S.room&&f.inbox)>=0?FOLDERS.findIndex(f=>f.room===S.room&&f.inbox):FOLDERS.length,0,{id,room:S.room,name:v});S.folder=id;closeLayer();refreshMain()};
+  $('#ok',m).onclick=go;$('#nf',m).onkeydown=e=>{if(e.key==='Enter')go()};
+};
+
+/* ---------- inspector ---------- */
+function renderInsp(el){
+  const ids=[...S.sel];
+  if(ids.length>1){const fs=ids.map(file);el.innerHTML=`<h3>${ids.length} files selected</h3><div class="meta">${size(fs.reduce((a,f)=>a+f.bytes,0))} in total</div><dl class="kv"><dt>Published</dt><dd>${fs.filter(f=>f.status==='pub').length}</dd><dt>Unpublished</dt><dd>${fs.filter(f=>f.status==='unpub'||f.status==='review').length}</dd><dt>Blocked</dt><dd>${fs.filter(f=>f.status==='blocked').length}</dd></dl><div class="sec"><div class="note">Use the bar at the bottom of the list to publish, unpublish or remove them together. Shift click selects a range.</div></div>`;return}
+  const f=ids.length?file(ids[0]):null,fo=folder(S.folder),gs=GROUPS.filter(g=>g.room===S.room);
+  if(!f){
+    el.innerHTML=`<h3>${esc(fo.name)}</h3><div class="meta">${filesIn(fo.id).length} files, ${filesIn(fo.id).filter(x=>x.status==='pub').length} published</div>
+    <div class="sec"><h4>Who can see this folder<button class="link" data-act="rtab" data-t="access">Edit all access</button></h4>${gs.map(g=>`<div class="who"><span class="t">${esc(g.name)}<small>${members(g.id).length} people</small></span><select class="cell" data-perm="${fo.id}:${g.id}" style="width:150px">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${level(fo.id,g.id)===k?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')||'<div class="mute">This room has no outside groups yet.</div>'}</div>
+    <div class="sec"><div class="note">${fo.inbox?'Outside people with Upload only can add files here but cannot see what others uploaded. Files stay here until you review and move them.':'Select a file to see its checks, who opened it and its versions. Double click opens it.'}</div></div>`;
+    bindPerms(el);return;
+  }
+  const en=engagement(f.id).filter(e=>e.user!=='me'),n=Math.max(1,f.pages),up=person(f.by);
+  const checks=f.status==='blocked'?[['bad','Stopped at: validate structure',f.reason]]:
+    STEPS.map((s,k)=>f.status==='checking'?(k<f.step?['',s]:k===f.step?['run',s,'Running']:['todo',s]):
+      k===0?['',s,f.type==='pdf'?'Real PDF, matches its extension':f.type==='xlsx'?'Real Excel workbook':'Real PNG image']:
+      k===1?['',s,'No threats found']:
+      k===2?[f.repaired?'w':'',s,f.repaired?'Damaged index was rebuilt. All '+f.pages+' pages recovered':'Structure is valid']:
+      k===3?['',s,f.type==='xlsx'?'Macros and external links removed, values kept':f.type==='pdf'?'No scripts or attachments found':'Metadata removed']:
+      ['',s,f.type==='pdf'?`${f.pages} pages${f.scan?', text extracted from scan':''}`:f.type==='xlsx'?`${sheetsOf(f).length} sheet${sheetsOf(f).length>1?'s':''} as values`:'1 image']);
+  if(f.notes&&f.status!=='blocked')checks.forEach((c,k)=>{if(f.notes[k]&&c[0]!=='todo'&&c[0]!=='run')c[2]=f.notes[k]});
+  el.innerHTML=`<div class="prev" data-act="open" data-f="${f.id}" title="Open"></div>
+    <h3>${esc(f.name)}</h3><div class="meta">${idx(f)} · ${f.type==='pdf'&&f.pages?f.pages+' pages · ':''}${size(f.bytes)} · v${f.ver}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(f.status,f)}
+      ${f.status==='pub'?`<button class="btn sm" data-act="pub" data-f="${f.id}" data-on="0">Unpublish</button>`:['unpub','review'].includes(f.status)?`<button class="btn sm dark" data-act="pub" data-f="${f.id}" data-on="1">Publish</button>`:''}
+      ${f.status!=='blocked'&&f.status!=='checking'?`<button class="btn sm" data-act="open" data-f="${f.id}">Open</button>`:''}</div>
+    ${f.status==='blocked'?`<div class="note r" style="margin-top:10px">${esc(f.reason)}</div>`:''}
+    ${f.status==='review'?`<div class="note b" style="margin-top:10px">Uploaded by ${esc(up.n)}. It passed every check. Publishing here makes it visible only to groups with access to this folder; move it to a deal folder to share it.</div>`:''}
+    <div class="sec"><h4>Who can see it</h4>${f.status!=='pub'?`<div class="mute" style="margin-bottom:6px">Only Surge, until it is published. After that:</div>`:''}${gs.map(g=>{const lv=level(f.folder,g.id);return`<div class="who"><span class="t ${lv==='none'?'faint':''}">${esc(g.name)}</span><span class="${lv==='none'?'faint':'mute'}">${LEVELS[lv]}</span></div>`}).join('')}<div class="faint" style="font-size:12px;margin-top:4px">Set by the folder ${esc(fo.name)}.</div></div>
+    <div class="sec"><h4>File checks</h4>${checks.map(c=>`<div class="chk ${c[0]}">${c[0]==='run'?'<span class="spin" style="margin-top:4px"></span>':i(c[0]==='bad'?'x':c[0]==='w'?'alert':c[0]==='todo'?'minus':'check')}<span>${esc(c[1])}${c[2]?`<small>${esc(c[2])}</small>`:''}</span></div>`).join('')}</div>
+    ${en.length?`<div class="sec"><h4>Opened by<button class="link" data-act="rtab" data-t="activity">All activity</button></h4>${en.map(e=>{const p=person(e.user);return`<div class="who">${av(p,'sm')}<span class="t"><span class="ell" style="display:block">${esc(p.n)}</span><small>${e.pages.size} of ${n} pages · ${dur(e.secs)} · ${ago(e.last)}</small></span><span class="bar" title="${Math.round(e.pages.size/n*100)}% of pages opened"><i style="width:${e.pages.size/n*100}%"></i></span></div>`}).join('')}</div>`:f.status==='pub'?'<div class="sec"><h4>Opened by</h4><div class="mute">Nobody outside Surge has opened it yet.</div></div>':''}
+    ${f.ver>1?`<div class="sec"><h4>Versions</h4>${[...Array(f.ver)].map((_,k)=>{const v=f.ver-k;return`<div class="who"><span class="t">Version ${v}${k===0?' <span class="tag">Current</span>':''}<small>${k===0?ago(hrs(f.mod)):ago(hrs(f.mod+k*70))} by ${esc(up.n)}</small></span></div>`}).join('')}<div class="faint" style="font-size:12px">Outside people always see the current version. Older ones stay for the record.</div></div>`:''}
+    <div class="sec"><h4>Details</h4><dl class="kv"><dt>Uploaded by</dt><dd>${esc(up.n)}</dd><dt>Updated</dt><dd>${ago(hrs(f.mod))}</dd><dt>Fingerprint</dt><dd style="display:flex;gap:6px;align-items:center"><span class="mono ell" title="SHA-256 of the original file">${sha(f).slice(0,16)}…</span><button data-act="copySha" data-f="${f.id}" aria-label="Copy fingerprint" class="faint">${i('copy','s')}</button></dd></dl></div>`;
+  const pv=$('.prev',el);pv.append(f.type==='pdf'&&f.pages?miniPage(f,1,92):h(`<span class="fic ${f.type}" style="width:44px;height:44px;border-radius:12px">${i(f.type)}</span>`));
+}
+ACT.copySha=t=>copy(sha(file(t.dataset.f)),'Fingerprint copied.');
+function bindPerms(el){
+  $$('select[data-perm]',el).forEach(s=>s.onchange=()=>{
+    const k=s.dataset.perm,[fo,g]=k.split(':'),old=PERM[k]||'none',nv=s.value;
+    if(nv==='none')delete PERM[k];else PERM[k]=nv;
+    const n=filesIn(fo).filter(f=>f.status==='pub').length;
+    logEv('access','me',`Changed ${folder(fo).name} to ${LEVELS[nv]} for ${group(g).name}`,S.room,NOW,{detail:`${members(g).length} people, ${n} published files`});
+    refreshMain();
+    toast(nv==='none'?`${group(g).name} can no longer see ${folder(fo).name}. Open sessions are cut off now.`:`${group(g).name}: ${LEVELS[nv]} on ${folder(fo).name} (${n} published files).`,()=>{if(old==='none')delete PERM[k];else PERM[k]=old;EVENTS.shift()});
+  });
+}
+
+/* ---------- access tab ---------- */
+function renderAccess(body){
+  const gs=GROUPS.filter(g=>g.room===S.room),fos=FOLDERS.filter(f=>f.room===S.room),ppl=PEOPLE.filter(p=>gs.some(g=>g.id===p.g));
+  const el=h(`<div class="pagew"><div style="max-width:1180px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2 class="sh" style="margin:0">Folders and groups</h2><span class="mute">One place to see and change who gets what. Changes apply on the person's next click.</span></div>
+    <div class="card"><table class="dt matrix"><thead><tr><th>Folder</th>${gs.map(g=>`<th class="g"><b>${esc(g.name)}</b><small>${members(g.id).length} people · expires in ${g.exp} days${g.nda?' · NDA signed':''}</small><div style="margin-top:6px"><button class="link" data-act="previewAs" data-g="${g.id}">View as</button></div></th>`).join('')}</tr></thead>
+    <tbody>${fos.map(f=>`<tr><td><span style="display:flex;gap:8px;align-items:center">${i(f.inbox?'inbox':'folder')}<b style="font-weight:550">${esc(f.name)}</b><span class="faint">${filesIn(f.id).filter(x=>x.status==='pub').length} published</span></span></td>${gs.map(g=>`<td><select class="cell" data-perm="${f.id}:${g.id}" style="${level(f.id,g.id)==='none'?'color:var(--faint)':''}">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${level(f.id,g.id)===k?'selected':''}>${v}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:22px 0 8px"><h2 class="sh" style="margin:0">People</h2><span class="grow"></span><button class="btn dark" data-act="share">${i('userplus')}Invite people</button></div>
+    <div class="card"><table class="dt"><thead><tr><th>Person</th><th>Group</th><th>Status</th><th>Last seen</th><th>Documents opened</th><th style="width:44px"></th></tr></thead><tbody>
+    ${ppl.map(p=>{const docs=new Set(SESS.filter(s=>s.user===p.id).map(s=>s.doc)).size,paused=S.paused.has(p.id);return`<tr><td><span class="who">${av(p)}<span class="t"><span style="font-weight:550">${esc(p.n)}</span><small>${esc(email(p))}</small></span></span></td><td>${esc(group(p.g).name)}<div class="faint" style="font-size:12px">${esc(ORG[p.org].name)}</div></td>
+      <td>${paused?'<span class="pill r"><i></i>Paused</span>':p.st==='invited'?'<span class="pill a"><i></i>Invited, not signed in</span>':'<span class="pill g"><i></i>Active</span>'}</td><td class="mute">${p.last==null?'Never':ago(hrs(p.last))}</td><td class="mute num">${docs||'None'}</td><td><button class="btn sm ic ghost" data-act="personMenu" data-p="${p.id}" aria-label="Actions for ${esc(p.n)}">${i('more')}</button></td></tr>`}).join('')}
+    </tbody></table></div></div></div>`);
+  body.append(el);bindPerms(el);
+}
+ACT.previewAs=t=>setViewAs(t.dataset.g);
+function pauseP(id,on){on?S.paused.add(id):S.paused.delete(id);const p=person(id);logEv('access','me',`${on?'Paused':'Resumed'} access for ${p.n}`,S.room,NOW,{detail:on?'Signed out of every session':''});renderAll();toast(on?`${p.n} is signed out and cannot open anything until you resume access.`:`${p.n} can sign in again.`,()=>{on?S.paused.delete(id):S.paused.add(id);EVENTS.shift()})}
+ACT.personMenu=t=>{const p=person(t.dataset.p),paused=S.paused.has(p.id);menu(t,[
+  paused?{label:'Resume access',icon:'play',fn:()=>pauseP(p.id,false)}:{label:'Pause access now',icon:'pause',fn:()=>pauseP(p.id,true)},
+  p.st==='invited'&&{label:'Send the invite again',icon:'send',fn:()=>toast(`Invite sent again to ${email(p)}. (Prototype: no email is sent.)`)},
+  {label:'See their activity',icon:'activity',fn:()=>{S.rtab='activity';S.actf='p:'+p.id;refreshMain()}},
+  {label:'Trace a leak to this person',icon:'scan',fn:()=>{S.view='trace';TR.who=p.id;renderAll()}},'-',
+  {label:'Remove from room',icon:'trash',danger:true,fn:()=>{const k=PEOPLE.indexOf(p);PEOPLE.splice(k,1);GONE.push(p);refreshMain();toast(`${p.n} removed. Their past activity stays in the log.`,()=>PEOPLE.splice(k,0,p))}}])};
+
+/* ---------- requests tab ---------- */
+function renderRequests(body){
+  const rs=REQS.filter(q=>q.room===S.room),st={requested:'<span class="pill a"><i></i>Requested</span>',received:'<span class="pill b"><i></i>Received, needs review</span>',accepted:'<span class="pill g"><i></i>Accepted</span>'};
+  body.append(h(`<div class="pagew"><div style="max-width:1100px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h2 class="sh" style="margin:0">Request list</h2><span class="mute">${rs.filter(q=>q.status==='accepted').length} of ${rs.length} done. The seller sees only this list and an upload box.</span><span class="grow"></span><button class="btn" data-act="copyUp">${i('link')}Copy upload link</button><button class="btn dark" data-act="newReq">${i('plus')}New request</button></div>
+    <div class="card"><table class="dt"><thead><tr><th>Item</th><th>Asked of</th><th>Goes to</th><th>Due</th><th>Status</th><th style="width:170px"></th></tr></thead><tbody>
+    ${rs.map(q=>{const p=person(q.to),f=q.file&&file(q.file);return`<tr><td><b style="font-weight:550">${esc(q.item)}</b>${f?`<div class="faint" style="font-size:12px">${esc(f.name)}</div>`:''}</td><td><span class="who">${av(p,'sm')}<span class="t">${esc(p.n)}</span></span></td><td class="mute">${esc(folder(q.folder).name)}</td><td class="mute">${esc(q.due)}</td><td>${st[q.status]}</td>
+      <td style="text-align:right">${q.status==='received'?`<button class="btn sm" data-act="open" data-f="${q.file}">Open</button> <button class="btn sm dark" data-act="acceptReq" data-q="${q.id}">Accept</button>`:q.status==='requested'?`<button class="btn sm" data-act="remind" data-q="${q.id}">Send reminder</button>`:f?`<button class="btn sm ghost" data-act="open" data-f="${q.file}">Open</button>`:''}</td></tr>`}).join('')}
+    </tbody></table></div>
+    <div class="note" style="margin-top:12px;max-width:720px">Accepting moves the file from Seller uploads into its folder as unpublished. Nobody outside Surge sees it until you publish it there.</div></div></div>`));
+}
+ACT.copyUp=()=>copy('https://rooms.surgepe.example/up/willow-7c1e','Upload link copied. It only lets the invited seller contacts add files.');
+ACT.remind=t=>{const q=REQS.find(x=>x.id===t.dataset.q);toast(`Reminder sent to ${person(q.to).n}. (Prototype: no email is sent.)`)};
+ACT.acceptReq=t=>{const q=REQS.find(x=>x.id===t.dataset.q),f=file(q.file),old=f.folder;q.status='accepted';f.folder=q.folder;f.status='unpub';logEv('access','me',`Accepted ${f.name} into ${folder(q.folder).name}`,S.room,NOW,{detail:'Unpublished until you publish it'});refreshMain();toast(`Moved to ${folder(q.folder).name} as unpublished.`,()=>{q.status='received';f.folder=old;f.status='review';EVENTS.shift()})};
+ACT.newReq=()=>{
+  const fos=FOLDERS.filter(f=>f.room===S.room&&!f.inbox),ppl=PEOPLE.filter(p=>group(p.g).room===S.room&&level('inbox',p.g)==='up');
+  if(!ppl.length){toast('Nobody in this room has Upload only access yet. Invite a seller contact first.');return}
+  const m=modal(`<header><h2>New request</h2></header><div class="mb"><label class="fld"><span>What do you need</span><input class="inp" id="q1" placeholder="Bank statements, last 12 months"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Ask</span><select class="inp" id="q2">${ppl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select></label><label class="fld"><span>File it under</span><select class="inp" id="q3">${fos.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></label></div>
+    <label class="fld"><span>Due</span><input class="inp" id="q4" value="18 Nov"></label></div><footer><span class="mute grow">They get an email with the item and an upload box.</span><button class="btn" data-act="closeLayer">Cancel</button><button class="btn dark" id="ok">Send request</button></footer>`);
+  $('#ok',m).onclick=()=>{const v=$('#q1',m).value.trim();if(!v){$('#q1',m).focus();return}REQS.push({id:'r'+Date.now(),room:S.room,item:v,to:$('#q2',m).value,folder:$('#q3',m).value,due:$('#q4',m).value,status:'requested'});closeLayer();refreshMain();toast('Request sent. (Prototype: no email is sent.)')};
+};
+
+/* ---------- activity tab ---------- */
+function renderActivity(body){
+  const all=EVENTS.filter(e=>e.room===S.room),f=S.actf,ppl=[...new Set(all.map(e=>e.who))];
+  const rows=all.filter(e=>f==='all'||(f.startsWith('p:')?e.who===f.slice(2):e.type===f));
+  const alert=all.find(e=>e.type==='alert'&&!S.paused.has(e.who));
+  const el=h(`<div class="pagew"><div style="max-width:1180px">
+    ${alert?`<div class="note r" style="display:flex;gap:10px;align-items:center;margin-bottom:14px">${i('alert')}<span class="grow"><b style="font-weight:650">${esc(person(alert.who).n)}: ${esc(alert.text.toLowerCase())}</b><br>${esc(alert.detail)}. ${ago(alert.at)}.</span><button class="btn sm" data-act="pauseAlert" data-p="${alert.who}">${i('pause')}Pause access</button></div>`:''}
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="seg">${[['all','All'],['view','Views'],['download','Downloads'],['upload','Uploads'],['access','Access changes'],['alert','Alerts']].map(x=>`<button class="${f===x[0]?'on':''}" data-act="actf" data-f="${x[0]}">${x[1]}</button>`).join('')}</div>
+      <select class="inp" id="actp"><option value="all">Everyone</option>${ppl.map(p=>`<option value="p:${p}" ${f==='p:'+p?'selected':''}>${esc(person(p).n)}</option>`).join('')}</select><span class="grow"></span><span class="mute">${rows.length} events. The log cannot be edited or deleted.</span><button class="btn" data-act="exportLog">${i('download')}Export</button></div>
+    <div class="card"><table class="dt"><tbody>${rows.map(evRow).join('')||'<tr><td class="mute">No events match.</td></tr>'}</tbody></table></div></div></div>`);
+  body.append(el);$('#actp',el).onchange=e=>{S.actf=e.target.value;refreshMain()};
+}
+ACT.actf=t=>{S.actf=t.dataset.f;refreshMain()};
+ACT.pauseAlert=t=>pauseP(t.dataset.p,true);
+ACT.exportLog=()=>{const rows=EVENTS.filter(e=>e.room===S.room).map(e=>[e.at.toISOString(),person(e.who).n,e.type,e.text,e.detail||'',e.code||''].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['time,person,type,event,detail,view_code\n'+rows.join('\n')],{type:'text/csv'}));a.download='project-willow-activity.csv';a.click();toast('Activity log exported as a CSV file.')};
+/* ---------- document viewers ---------- */
+const markLabel=s=>`${email(person(s.user))}  ·  ${codeFmt(s.code)}  ·  ${fmtD(s.at)} 2026 ${fmtT(s.at)} UTC`;
+const DPR=Math.min(window.devicePixelRatio||1,2);
+function viewerEl(id){
+  if(VW.has(id))return VW.get(id).el;
+  const f=file(id),v=(f.type==='pdf'?pdfViewer:f.type==='xlsx'?sheetViewer:imgViewer)(f);
+  VW.set(id,v);return v.el;
+}
+function redrawMarks(){for(const v of VW.values())v.redraw()}
+function protChip(f,s){
+  const lv=myLevel(f),p=who();
+  return`<button class="pill ${lv==='view'?'':'g'}" data-act="aboutView" data-f="${f.id}" title="What this means">${i(lv==='view'?'lock':'shield','s')}<span class="lb">${staff()?'Marked to you':LEVELS[lv]}</span></button>`;
+}
+ACT.aboutView=t=>{
+  const f=file(t.dataset.f),s=mySess(f.id),lv=myLevel(f),p=who();
+  modal(`<header><h2>About this view</h2></header><div class="mb">
+    <p style="margin:0 0 10px">You are signed in as <b>${esc(p.n)}</b> (${esc(email(p))}). ${staff()?'Staff views are marked the same way as everyone else\'s.':`Your access to this document is <b>${LEVELS[lv].toLowerCase()}</b>.`}</p>
+    <div class="chk">${i('check')}<span>Your email and the view code <span class="mono">${codeFmt(s.code)}</span> are printed across every page you see.<small>A second, fine dot pattern carries the same code. It repeats every 2 cm, so even a small crop identifies this view.</small></span></div>
+    <div class="chk">${i('check')}<span>Surge can see which pages you open and for how long.<small>This is recorded when you open the document, and you are told here so there are no surprises.</small></span></div>
+    <div class="chk">${i('check')}<span>${lv==='view'?'Downloading and printing are switched off for this document.':lv==='dl'?'You can download a copy. It is stamped with your name and code.':'You can download the original file.'}</span></div>
+    <div class="chk">${i('check')}<span>Your place is saved. If the session locks after 15 minutes idle, you return to the same page.</span></div>
+  </div><footer><span class="grow"></span><button class="btn dark" data-act="closeLayer">Got it</button></footer>`);
+};
+function dlButton(f){
+  const lv=myLevel(f);
+  if(lv==='view'||lv==='none'||lv==='up')return'';
+  return`<button class="btn sm" data-act="download" data-f="${f.id}">${i('download')}<span class="lb">Download${lv==='orig'?'':' marked copy'}</span>${lv==='orig'?i('down','s'):''}</button>`;
+}
+ACT.download=t=>{
+  const f=file(t.dataset.f),p=who(),s=mySess(f.id);
+  const marked=()=>{logEv('download',p.id,`Downloaded marked copy of ${f.name}`,roomOf(f),NOW,{detail:'Copy stamped to '+p.n,code:s.code});toast(`Marked copy prepared: stamped to ${p.n}, code ${codeFmt(s.code)}. (Prototype: no file is produced.)`)};
+  if(myLevel(f)==='orig')menu(t,[{label:'Marked copy, stamped to me',icon:'shield',fn:marked},{label:'Original file',icon:'download',hint:'Logged',fn:()=>{logEv('download',p.id,`Downloaded original of ${f.name}`,roomOf(f));toast('Original downloaded and logged. (Prototype: no file is produced.)')}}]);else marked();
+};
+ACT.reveal=()=>{S.reveal=!S.reveal;$$('[data-act=reveal]').forEach(b=>b.classList.toggle('on',S.reveal));redrawMarks()};
+const revealBtn=()=>staff()?`<button class="btn sm ${S.reveal?'on':''}" data-act="reveal" title="Show the hidden tracing dots at full strength">${i('dotsq')}<span class="lb">Tracing dots</span></button>`:'';
+const savePos=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>store.set('pos',S.pos),400)}})();
+
+function pdfViewer(f){
+  const n=Math.max(1,f.pages),sess=mySess(f.id),saved=S.pos[f.id]?.p||1;
+  const st={p:Math.min(saved,n),z:null,top:null,thumbs:true,side:true,first:true,hits:[],hi:-1};
+  const el=h(`<div class="vw">
+    <div class="vbar">
+      <button class="btn sm ic ghost" data-k="thumbs" title="Page thumbnails" aria-label="Page thumbnails">${i('thumbs')}</button>
+      <span class="ttl ell" title="${esc(f.name)}">${esc(f.name)}</span><span class="vsep"></span>
+      <input class="pgin num" data-k="pg" value="${st.p}" aria-label="Page"><span class="mute num">of ${n}</span><span class="vsep"></span>
+      <button class="btn sm ic ghost" data-k="zo" aria-label="Zoom out">${i('minus')}</button><button class="btn sm ghost num" data-k="zr" style="min-width:52px;justify-content:center" title="Fit width">100%</button><button class="btn sm ic ghost" data-k="zi" aria-label="Zoom in">${i('plus')}</button><span class="vsep"></span>
+      <label class="find" style="height:28px">${i('search')}<input data-k="q" placeholder="Find in document"></label><span class="mute num" data-k="hc"></span>
+      <span class="grow"></span>${revealBtn()}${protChip(f,sess)}${dlButton(f)}
+      <button class="btn sm ic ghost" data-k="side" title="Side panel" aria-label="Side panel">${i('panel')}</button>
+    </div>
+    <div class="vbody"><div class="thumbs"></div><div class="pages" style="position:relative" tabindex="0"></div><div class="vside"></div></div>
+    <div class="vfoot"><span data-k="fp"></span><span class="grow"></span><span class="mono">${esc(email(who()))} · view ${codeFmt(sess.code)}</span></div>
+  </div>`);
+  const pages=$('.pages',el),thumbs=$('.thumbs',el),side=$('.vside',el),K=k=>$(`[data-k=${k}]`,el);
+  const wraps=[],cvs=[],others=sessFor(f.id).filter(s=>s!==sess);
+  const tot=p=>others.reduce((a,s)=>a+(s.pages[p]||0),0),mx=Math.max(1,...[...Array(n)].map((_,k)=>tot(k+1)));
+  for(let p=1;p<=n;p++){
+    const w=h('<div class="pgw"></div>'),pg=pageEl(f,p),cv=h('<canvas class="wm"></canvas>');
+    pg.append(cv);w.append(pg);pages.append(w);wraps.push(w);cvs.push(cv);
+    const tb=h(`<button class="thb" data-p="${p}"><div class="tw"></div>${p}</button>`);
+    $('.tw',tb).append(miniPage(f,p,98));
+    if(staff()&&tot(p))$('.tw',tb).append(h(`<span class="heat" style="width:${Math.round(tot(p)/mx*100)}%" title="Others spent ${dur(tot(p))} here"></span>`));
+    tb.onclick=()=>go(p,true);thumbs.append(tb);
+  }
+  const draw=k=>drawMark(cvs[k],816,1056,{code:sess.code,label:markLabel(sess),reveal:S.reveal,blend:true,scale:DPR});
+  const io=new IntersectionObserver(es=>{for(const e of es){const k=wraps.indexOf(e.target);if(e.isIntersecting){if(!cvs[k].dataset.on){draw(k);cvs[k].dataset.on=1}}else if(cvs[k].dataset.on){cvs[k].width=cvs[k].height=0;delete cvs[k].dataset.on}}},{root:pages,rootMargin:'900px 0px'});
+  function zoom(){const z=st.z??Math.max(.35,Math.min(1.6,(pages.clientWidth-48)/816));el.style.setProperty('--z',z);K('zr').textContent=Math.round(z*100)+'%';K('zr').classList.toggle('on',st.z==null);return z}
+  function go(p,smooth){p=Math.max(1,Math.min(n,p));pages.scrollTo({top:wraps[p-1].offsetTop-12,behavior:smooth?'smooth':'instant'});if(!smooth)setPage(p)}
+  function setPage(p){
+    st.p=p;K('pg').value=p;S.pos[f.id]={p,t:Date.now()};savePos();
+    $$('.thb',thumbs).forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+    const on=$('.thb.on',thumbs);if(on&&st.thumbs)on.scrollIntoView({block:'nearest'});
+    K('fp').textContent=`Page ${p} of ${n} · ${pageTitle(f,p)}`;renderSide();
+  }
+  function renderSide(){
+    const p=st.p,readers=sessFor(f.id).filter(s=>s.pages[p]).reduce((m,s)=>{m[s.user]=(m[s.user]||0)+s.pages[p];return m},{});
+    const rows=Object.entries(readers).sort((a,b)=>b[1]-a[1]);
+    side.innerHTML=(staff()?`<div class="sec" style="border:0;margin:0;padding-top:0"><h4>Page ${p}: who read it</h4>${rows.map(([u,s])=>{const q=person(u);return`<div class="who">${av(q,'sm')}<span class="t"><span class="ell" style="display:block">${u===who().id?'You':esc(q.n)}</span><small>${esc(ORG[q.org].name)}</small></span><span class="mute num" ${u===who().id?'data-me':''}>${dur(s)}</span></div>`}).join('')||'<div class="mute">Nobody has opened this page yet.</div>'}</div>
+      <div class="sec"><h4>Time on each page, outside people</h4><div class="hbars">${[...Array(n)].map((_,k)=>`<button class="${k+1===p?'on':''}" data-p="${k+1}" style="height:${Math.max(3,tot(k+1)/mx*100)}%" title="Page ${k+1}: ${dur(tot(k+1))}" aria-label="Page ${k+1}"></button>`).join('')}</div><div class="faint" style="font-size:12px;display:flex;justify-content:space-between"><span>1</span><span>${n}</span></div></div>`:'')+
+      `<div class="sec" ${staff()?'':'style="border:0;margin:0;padding-top:0"'}><h4>Contents</h4>${[...Array(n)].map((_,k)=>`<button class="fold ${k+1===p?'on':''}" data-p="${k+1}" style="height:28px"><span class="faint num" style="width:18px">${k+1}</span><span class="ell">${esc(pageTitle(f,k+1))}</span></button>`).join('')}</div>`+
+      (staff()?'':`<div class="sec"><div class="note">${i('lock','s')} ${myLevel(f)==='view'?'View only.':'You can download a marked copy.'} Your email and code <span class="mono">${codeFmt(sess.code)}</span> are on every page. <button class="link" data-act="aboutView" data-f="${f.id}">What this means</button></div></div>`);
+    $$('[data-p]',side).forEach(b=>b.onclick=()=>go(+b.dataset.p,true));
+  }
+  let raf=0;
+  pages.addEventListener('scroll',()=>{st.top=pages.scrollTop;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const mid=pages.scrollTop+pages.clientHeight*0.4;let p=1;for(let k=0;k<n;k++)if(wraps[k].offsetTop<=mid)p=k+1;if(p!==st.p)setPage(p)})});
+  pages.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(st.p+1,true)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(st.p-1,true)}});
+  K('pg').onchange=()=>go(+K('pg').value||st.p,true);K('pg').onfocus=()=>K('pg').select();
+  const step=d=>{const z=zoom();st.z=Math.max(.35,Math.min(2,Math.round((z+d)*10)/10));const p=st.p;zoom();go(p)};
+  K('zi').onclick=()=>step(.1);K('zo').onclick=()=>step(-.1);K('zr').onclick=()=>{st.z=null;const p=st.p;zoom();go(p)};
+  K('thumbs').onclick=()=>{st.thumbs=!st.thumbs;thumbs.hidden=!st.thumbs;const p=st.p;zoom();go(p)};
+  K('side').onclick=()=>{st.side=!st.side;side.hidden=!st.side;const p=st.p;zoom();go(p)};
+  function find(q){
+    $$('mark',pages).forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));pages.normalize();st.hits=[];st.hi=-1;
+    if(q.length>=2){const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+      for(const w of wraps){const tw=document.createTreeWalker($('.pgc,.cover',w),NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+        for(const nd of nodes){if(!re.test(nd.data))continue;re.lastIndex=0;const fr=document.createDocumentFragment();let last=0,m;while((m=re.exec(nd.data))){fr.append(nd.data.slice(last,m.index));const mk=document.createElement('mark');mk.textContent=m[0];fr.append(mk);last=m.index+m[0].length}fr.append(nd.data.slice(last));nd.replaceWith(fr)}}
+      st.hits=$$('mark',pages)}
+    K('hc').textContent=q.length<2?'':st.hits.length?'':'No matches';if(st.hits.length)hit(0);
+  }
+  function hit(k){st.hits[st.hi]?.classList.remove('cur');st.hi=(k+st.hits.length)%st.hits.length;const m=st.hits[st.hi];m.classList.add('cur');K('hc').textContent=`${st.hi+1} of ${st.hits.length}`;pages.scrollTo({top:pages.scrollTop+m.getBoundingClientRect().top-pages.getBoundingClientRect().top-pages.clientHeight/3,behavior:'smooth'})}
+  let ft;K('q').oninput=()=>{clearTimeout(ft);ft=setTimeout(()=>find(K('q').value.trim()),160)};
+  K('q').onkeydown=e=>{if(e.key==='Enter'&&st.hits.length)hit(st.hi+(e.shiftKey?-1:1))};
+  const tick=setInterval(()=>{if(!el.isConnected||document.hidden||!$('#lock').hidden)return;sess.pages[st.p]=(sess.pages[st.p]||0)+1;const me=$('[data-me]',side);if(me)me.textContent=dur(sess.pages[st.p]);else if(staff()&&sess.pages[st.p]===1)renderSide()},1000);
+  const ro=new ResizeObserver(()=>{if(el.isConnected&&st.z==null)zoom()});ro.observe(pages);
+  return{el,redraw(){cvs.forEach((c,k)=>c.dataset.on&&draw(k))},destroy(){clearInterval(tick);io.disconnect();ro.disconnect()},
+    shown(){zoom();if(st.first){st.first=false;go(st.p);setPage(st.p);wraps.forEach(w=>io.observe(w));if(st.p>1)K('fp').textContent=`Resumed on page ${st.p}, where you stopped · ${pageTitle(f,st.p)}`}else if(st.top!=null)pages.scrollTop=st.top}};
+}
+
+function sheetViewer(f){
+  const sheets=sheetsOf(f),sess=mySess(f.id);let cur=0;
+  const el=h(`<div class="vw"><div class="vbar"><span class="fic xlsx">${i('xlsx')}</span><span class="ttl ell">${esc(f.name)}</span><span class="vsep"></span><label class="find" style="height:28px">${i('search')}<input data-k="q" placeholder="Find in sheet"></label><span class="mute num" data-k="hc"></span><span class="grow"></span>${revealBtn()}${protChip(f,sess)}${dlButton(f)}</div>
+    <div class="fbar"><span class="ref mono" data-k="ref">A1</span><span class="vsep"></span><span class="grow ell" data-k="val"></span><span class="faint">Values only. Formulas, macros and hidden sheets are never sent to the browser.</span></div>
+    <div class="vbody"><div class="gridw"><div class="gridi"></div></div></div>
+    <div class="sheets"></div>
+    <div class="vfoot"><span data-k="fp"></span><span class="grow"></span><span class="mono">${esc(email(who()))} · view ${codeFmt(sess.code)}</span></div></div>`);
+  const gi=$('.gridi',el),K=k=>$(`[data-k=${k}]`,el),cv=h('<canvas class="wm"></canvas>');
+  function draw(){const t=$('table',gi);if(!t||!el.isConnected)return;const w=Math.min(3200,Math.max(t.offsetWidth,gi.parentElement.clientWidth)),hh=Math.min(3200,Math.max(t.offsetHeight,gi.parentElement.clientHeight));drawMark(cv,w,hh,{code:sess.code,label:markLabel(sess),reveal:S.reveal,blend:true,scale:1})}
+  function render(){
+    const s=sheets[cur],nc=Math.max(...s.rows.map(r=>r.length));
+    gi.innerHTML=`<table class="grid"><thead><tr><th class="rn"></th>${[...Array(nc)].map((_,c)=>`<th>${String.fromCharCode(65+c)}</th>`).join('')}</tr></thead><tbody>${s.rows.map((r,ri)=>`<tr><td class="rn">${ri+1}</td>${[...Array(nc)].map((_,c)=>`<td class="${c===0?'l':''} ${s.head.includes(ri)||ri===0?'hd':''} ${s.bold.includes(ri)?'b':''}" data-r="${ri}" data-c="${c}">${esc(r[c]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    gi.append(cv);
+    $('.sheets',el).innerHTML=sheets.map((x,k)=>`<button class="${k===cur?'on':''}" data-s="${k}">${esc(x.name)}</button>`).join('');
+    $$('.sheets button',el).forEach(b=>b.onclick=()=>{cur=+b.dataset.s;render()});
+    K('fp').textContent=`${s.name} · ${s.rows.length} rows, ${nc} columns`;sel(0,0);requestAnimationFrame(draw);
+    sess.pages[cur+1]=sess.pages[cur+1]||1;
+  }
+  function sel(r,c){$$('td.on',gi).forEach(t=>t.classList.remove('on'));const td=$(`td[data-r="${r}"][data-c="${c}"]`,gi);if(!td)return;td.classList.add('on');K('ref').textContent=String.fromCharCode(65+c)+(r+1);K('val').textContent=td.textContent}
+  gi.addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(td)sel(+td.dataset.r,+td.dataset.c)});
+  K('q').oninput=()=>{const q=K('q').value.trim().toLowerCase();let nhit=0;$$('td[data-r]',gi).forEach(td=>{const t=td.textContent;if(q.length>=2&&t.toLowerCase().includes(q)){nhit++;const k=t.toLowerCase().indexOf(q);td.innerHTML=esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length))}else if(td.firstElementChild)td.textContent=t});K('hc').textContent=q.length<2?'':nhit?nhit+' cells':'No matches'};
+  render();
+  const tick=setInterval(()=>{if(el.isConnected&&!document.hidden)sess.pages[cur+1]=(sess.pages[cur+1]||0)+1},1000);
+  S.pos[f.id]={p:1,t:Date.now()};savePos();
+  return{el,redraw:draw,destroy(){clearInterval(tick)},shown(){requestAnimationFrame(draw)}};
+}
+
+function imgViewer(f){
+  const sess=mySess(f.id);
+  const el=h(`<div class="vw"><div class="vbar"><span class="fic img">${i('img')}</span><span class="ttl ell">${esc(f.name)}</span><span class="grow"></span>${revealBtn()}${protChip(f,sess)}${dlButton(f)}</div>
+    <div class="vbody"><div class="imgw"><div class="imgc">${f.id==='org'?ORGSVG:`<div style="width:760px;height:420px;display:grid;place-items:center;color:#6b7280">Image preview is rendered on the server in the real build.</div>`}<canvas class="wm"></canvas></div></div></div>
+    <div class="vfoot"><span>Image · 760 × 420</span><span class="grow"></span><span class="mono">${esc(email(who()))} · view ${codeFmt(sess.code)}</span></div></div>`);
+  const cv=$('canvas',el),draw=()=>drawMark(cv,760,420,{code:sess.code,label:markLabel(sess),reveal:S.reveal,blend:true,scale:DPR});
+  draw();sess.pages[1]=sess.pages[1]||1;S.pos[f.id]={p:1,t:Date.now()};savePos();
+  return{el,redraw:draw,destroy(){},shown(){}};
+}
+/* ---------- trace a leak ---------- */
+const TR={who:'jane',page:8,mode:'shot',rect:{x:76,y:196,w:664,h:236},text:'',manual:''};
+const TZ=0.62;
+const PRESETS=[['Whole page',{x:0,y:0,w:816,h:1056}],['Quarter page',{x:408,y:100,w:408,h:528}],['One table',{x:76,y:196,w:664,h:236}],['Few lines',{x:150,y:330,w:330,h:96}],['Stamp size',{x:300,y:360,w:120,h:84}],['Too small',{x:300,y:360,w:56,h:40}]];
+const leakSess=u=>sessFor('cim').filter(s=>s.user===u).sort((a,b)=>b.at-a.at)[0];
+function renderTrace(el){
+  const f=file('cim'),users=[...new Set(sessFor('cim').map(s=>s.user))];
+  if(!users.includes(TR.who))TR.who=users[0];
+  el.append(h(`<div class="trace">
+    <div class="trl">
+      <h1 style="font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0 0 2px">Trace a leak</h1>
+      <div class="mute" style="max-width:720px">In the real tool you upload the leaked image or paste the leaked text. Here you make the leak yourself, so you can test how small a piece still names the person. The reader on the right is given only the pixels inside your selection.</div>
+      <div class="trc">
+        <label>Leaked by<select class="inp" id="trw">${users.map(u=>`<option value="${u}" ${u===TR.who?'selected':''}>${esc(person(u).n)}${u==='me'?' (you)':''}</option>`).join('')}</select></label>
+        <label>Page<select class="inp" id="trp">${[...Array(f.pages)].map((_,k)=>`<option value="${k+1}" ${k+1===TR.page?'selected':''}>${k+1}. ${esc(pageTitle(f,k+1))}</option>`).join('')}</select></label>
+        <label>How it was leaked<div class="seg">${[['shot','Screenshot or forward'],['clean','Visible mark erased with AI'],['redrawn','Redrawn or retyped']].map(m=>`<button class="${TR.mode===m[0]?'on':''}" data-act="trMode" data-m="${m[0]}">${m[1]}</button>`).join('')}</div></label>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span class="mute">Drag on the page to crop, or pick:</span>${PRESETS.map((p,k)=>`<button class="btn sm" data-act="trPreset" data-k="${k}">${p[0]}</button>`).join('')}</div>
+      <div class="tpw" id="tpw" style="width:${Math.round(816*TZ)}px;height:${Math.round(1056*TZ)}px"></div>
+    </div>
+    <div class="trr" id="trr"></div>
+  </div>`));
+  const wrap=$('#tpw',el),pg=pageEl(f,TR.page);
+  pg.style.cssText=`transform:scale(${TZ});transform-origin:0 0;position:absolute;left:0;top:0`+(TR.mode==='redrawn'?';font-family:Georgia,serif;letter-spacing:.01em':'');
+  if(TR.mode!=='redrawn'){const cv=h('<canvas class="wm"></canvas>'),s=leakSess(TR.who);pg.append(cv);drawMark(cv,816,1056,{code:s.code,label:markLabel(s),text:TR.mode==='shot',blend:true,scale:DPR})}
+  const selr=h('<div class="selr"></div>');wrap.append(pg,selr);
+  const place=()=>{const r=TR.rect;selr.style.cssText=`left:${r.x*TZ}px;top:${r.y*TZ}px;width:${r.w*TZ}px;height:${r.h*TZ}px`};place();
+  let d=null;
+  wrap.onmousedown=e=>{const b=wrap.getBoundingClientRect();d={x:(e.clientX-b.left)/TZ,y:(e.clientY-b.top)/TZ,b};e.preventDefault()};
+  const mv=e=>{if(!d||!wrap.isConnected)return;const x=Math.max(0,Math.min(816,(e.clientX-d.b.left)/TZ)),y=Math.max(0,Math.min(1056,(e.clientY-d.b.top)/TZ));TR.rect={x:Math.round(Math.min(d.x,x)),y:Math.round(Math.min(d.y,y)),w:Math.round(Math.abs(x-d.x)),h:Math.round(Math.abs(y-d.y))};place()};
+  const up=()=>{if(!d)return;d=null;if(TR.rect.w<4||TR.rect.h<4)TR.rect={...PRESETS[2][1]};place();showTrace()};
+  window.addEventListener('mousemove',mv);window.addEventListener('mouseup',up);
+  $('#trw',el).onchange=e=>{TR.who=e.target.value;refreshMain()};
+  $('#trp',el).onchange=e=>{TR.page=+e.target.value;TR.text='';refreshMain()};
+  showTrace();
+}
+ACT.trMode=t=>{TR.mode=t.dataset.m;refreshMain()};
+ACT.trPreset=t=>{TR.rect={...PRESETS[+t.dataset.k][1]};refreshMain()};
+function cropPixels(reveal){
+  const s=leakSess(TR.who),off=document.createElement('canvas'),r=TR.rect;
+  if(TR.mode==='redrawn'){off.width=816;off.height=1056}else drawMark(off,816,1056,{code:s.code,label:markLabel(s),text:TR.mode==='shot',scale:1,reveal});
+  return{off,img:off.getContext('2d').getImageData(r.x,r.y,Math.max(1,r.w),Math.max(1,r.h))};
+}
+function suspectCard(s,sure){
+  const p=person(s.user),g=group(p.g),paused=S.paused.has(p.id);
+  return`<div class="verdict">${av(p)}<div class="grow"><b>${esc(p.n)}</b><span class="mute">${esc(ORG[p.org].name)}${g?' · '+esc(g.name):''}</span></div>${sure?'<span class="pill g"><i></i>Confirmed</span>':''}</div>
+  <dl class="kv"><dt>Email</dt><dd class="ell">${esc(email(p))}</dd><dt>View code</dt><dd class="mono">${codeFmt(s.code)}</dd><dt>Opened</dt><dd>${fmtDT(s.at)}</dd><dt>From</dt><dd>${esc(s.ip)} · ${esc(s.dev)}</dd><dt>That session</dt><dd>${Object.keys(s.pages).length} pages, ${dur(secs(s))}</dd></dl>
+  ${p.id!=='me'?`<div style="display:flex;gap:8px;margin-top:12px">${paused?'<span class="pill r"><i></i>Access paused</span>':`<button class="btn sm danger" data-act="trPause" data-p="${p.id}">${i('pause')}Pause access now</button>`}<button class="btn sm" data-act="trActivity" data-p="${p.id}">${i('activity')}Their activity</button></div>`:''}`;
+}
+ACT.trPause=t=>{pauseP(t.dataset.p,true)};
+ACT.trActivity=t=>{S.view='room';S.room='willow';S.rtab='activity';S.actf='p:'+t.dataset.p;renderAll()};
+function showTrace(){
+  const out=$('#trr');if(!out)return;
+  const r=TR.rect,{img}=cropPixels(false),res=decodeMark(img),f=file('cim');
+  const pct=(r.w*r.h/(816*1056)*100),cm=v=>(v/96*2.54).toFixed(1);
+  let html=`<div class="res"><h3>${i('scan')}What the reader received</h3><canvas class="cropv" id="cropv"></canvas>
+    <div class="mute" style="margin-top:8px">${r.w} × ${r.h} px, about ${cm(r.w)} × ${cm(r.h)} cm on paper. ${pct<1?pct.toFixed(2):pct.toFixed(1)}% of the page.${TR.mode==='redrawn'?'':' Shown with the clean page subtracted, so only the mark is left.'}</div></div>`;
+  if(res.ok){
+    const s=SESS.find(x=>x.code===res.code);
+    html+=`<div class="res"><h3>${i('shield')}Result</h3>${s?suspectCard(s,true):`<div class="note r">Code ${codeFmt(res.code)} is valid but not in the log.</div>`}</div>
+    <div class="res"><h3>${i('dotsq')}Evidence</h3><div style="display:flex;gap:14px;align-items:flex-start"><div class="tile">${res.tile.flatMap((row,rr)=>row.map((v,c)=>{const sync=rr===0||c===0,guard=rr===9||c===9,k=(rr-1)*8+(c-1);return`<i class="${!v?'':sync?'sy':guard?'gd':k>=40?'ck':'o'}"></i>`})).join('')}</div>
+      <div class="grow"><div class="chk">${i('check')}<span>${res.cells.toLocaleString()} dot positions read, ${res.copies} full ${res.copies===1?'copy':'copies'} of the code</span></div><div class="chk">${i('check')}<span>${(res.agree*100).toFixed(1)}% of repeated dots agree</span></div><div class="chk">${i('check')}<span>24 check bits match, so this is not a guess</span></div></div></div>
+      <div class="faint" style="font-size:12px;margin-top:10px">Black: alignment row and column. Blue: the 40 bit view code. Purple: check bits.${TR.mode==='clean'?' The visible line was erased and the dots were enough.':''}</div></div>`;
+  }else if(TR.mode==='redrawn'){
+    html+=`<div class="res"><h3>${i('alert')}No mark survived</h3><div class="mute">When a page is redrawn by an AI tool or retyped, every pixel is new. No watermark from any product survives that. What is left is the content itself and the page log.</div>
+      <label class="fld" style="margin-top:12px"><span>Leaked text</span><textarea class="inp" id="trt" style="height:86px;padding:8px 10px;resize:vertical">${esc(TR.text||pageText(f,TR.page).split(/(?<=\.)\s+/).slice(1,3).join(' ').slice(0,260))}</textarea></label>
+      <button class="btn sm dark" data-act="trMatch">Match against every document</button></div><div id="trm"></div>`;
+  }else{
+    const why=res.err==='small'?`This piece is smaller than one copy of the code. A copy needs 70 × 70 px, about 1.9 × 1.9 cm.`:res.err==='nomark'?'No dots were found in this piece.':'The dots could not be aligned into a full code.';
+    html+=`<div class="res"><h3>${i('alert')}Hidden code not readable</h3><div class="mute">${why}</div>
+      <label class="fld" style="margin-top:12px"><span>${TR.mode==='shot'?'If you can read the printed code on the leak, type it':'Type a code if one is visible anywhere on the leak'}</span><input class="inp mono" id="trc" placeholder="XXXX-XXXX" value="${esc(TR.manual)}" maxlength="9"></label><div id="trm"></div></div>`;
+  }
+  html+=`<div class="res"><h3>What this can and cannot catch</h3><table class="lim" style="width:100%;border-collapse:collapse"><tr><th>Kind of leak</th><th>Outcome</th></tr>
+    <tr><td>Screenshot, forwarded page, print to PDF</td><td class="y">Named</td></tr><tr><td>Crop down to about 2 × 2 cm</td><td class="y">Named</td></tr><tr><td>Visible line erased with an AI tool</td><td class="y">Named, from the dots</td></tr>
+    <tr><td>Phone photo of the screen</td><td class="m">Must be tested</td></tr><tr><td>Redrawn by AI, or retyped</td><td class="n">Not provable</td></tr></table>
+    <div class="faint" style="font-size:12px;margin-top:8px">Phone photos add blur, angle and screen pattern. The production reader first lines the photo up with our clean page; that step is not built in this prototype, so it is not claimed here. For redrawn or retyped leaks the page log narrows it to the people who opened that page.</div></div>`;
+  out.innerHTML=html;
+  const cv=$('#cropv',out),{off}=cropPixels(true),k=Math.min(4,Math.max(1,Math.floor(370/Math.max(1,r.w)))),x=cv.getContext('2d');
+  const sw=Math.min(r.w,370),sh=Math.min(r.h,Math.round(260/k));
+  cv.width=sw*k;cv.height=sh*k;x.imageSmoothingEnabled=false;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  if(TR.mode==='redrawn'){x.fillStyle='#9aa1b1';x.font='12px sans-serif';x.fillText('Nothing left after subtracting: no mark in this image',10,22)}else x.drawImage(off,r.x,r.y,sw,sh,0,0,sw*k,sh*k);
+  const tc=$('#trc',out);if(tc){const look=()=>{TR.manual=tc.value;const c=tc.value.toUpperCase().replace(/[^0-9A-Z]/g,''),s=c.length===8&&SESS.find(z=>z.code===c);$('#trm',out).innerHTML=s?suspectCard(s,true):c.length===8?'<div class="note r">No view with that code. Check for a misread character.</div>':''};tc.oninput=look;look()}
+}
+ACT.trMatch=()=>{
+  const q=$('#trt').value;TR.text=q;
+  const tok=t=>t.toLowerCase().match(/[a-z0-9.%$]{3,}/g)||[],qt=[...new Set(tok(q))];
+  if(qt.length<4){$('#trm').innerHTML='<div class="note a">Paste at least a sentence so the match is meaningful.</div>';return}
+  let best=null;
+  for(const f of FILES.filter(x=>x.type==='pdf'&&x.pages))for(let p=1;p<=f.pages;p++){const set=new Set(tok(pageText(f,p))),hit=qt.filter(w=>set.has(w)).length;if(!best||hit>best.hit)best={f,p,hit}}
+  if(best.hit/qt.length<0.5){$('#trm').innerHTML='<div class="res"><div class="note a">No page in any room matches this text closely enough.</div></div>';return}
+  const rows=Object.values(sessFor(best.f.id).filter(s=>s.pages[best.p]&&s.user!=='me').reduce((m,s)=>{const e=m[s.user]||(m[s.user]={u:s.user,t:0,n:0,last:s.at});e.t+=s.pages[best.p];e.n++;if(s.at>e.last)e.last=s.at;return m},{})).sort((a,b)=>b.t-a.t);
+  $('#trm').innerHTML=`<div class="res"><h3>${i('file')}Matched to a page</h3><div><b style="font-weight:600">${esc(best.f.name)}</b>, page ${best.p} (${esc(pageTitle(best.f,best.p))})</div><div class="mute">${best.hit} of ${qt.length} distinct words found on that page.</div></div>
+    <div class="res"><h3>${i('users')}${rows.length} outside ${rows.length===1?'person has':'people have'} opened that page</h3>${rows.map(e=>{const p=person(e.u);return`<div class="who">${av(p,'sm')}<span class="t"><span class="ell" style="display:block">${esc(p.n)}</span><small>${esc(ORG[p.org].name)} · ${e.n} ${e.n===1?'visit':'visits'} · last ${ago(e.last)}</small></span><span class="num mute">${dur(e.t)}</span></div>`}).join('')||'<div class="mute">Nobody outside Surge has opened it.</div>'}
+    <div class="note a" style="margin-top:10px">This narrows it. It is not proof on its own: anyone on this list could have retyped it.</div></div>`;
+};
+/* ---------- invite and share ---------- */
+const PERSONAL=['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','proton.me'];
+ACT.share=()=>{
+  const gs=GROUPS.filter(g=>g.room===S.room),fos=FOLDERS.filter(f=>f.room===S.room);
+  const sh={g:gs[0]?.id||'__new',name:'',emails:[],perms:{},exp:30,nda:true};
+  const load=()=>{sh.perms={};fos.forEach(f=>sh.perms[f.id]=sh.g==='__new'?'none':level(f.id,sh.g));if(sh.g!=='__new'){sh.exp=group(sh.g).exp;sh.nda=group(sh.g).nda}};load();
+  const m=modal(`<header><h2>Invite people to ${esc(ROOMS[S.room].name)}</h2><span class="grow"></span><button class="btn sm ic ghost" data-act="closeLayer" aria-label="Close">${i('x')}</button></header>
+    <div class="shr" style="min-height:0;overflow:hidden;display:grid"><div class="l"></div><div class="r"></div></div>
+    <footer><span class="mute grow" id="shs"></span><button class="btn" data-act="closeLayer">Cancel</button><button class="btn dark" id="shgo">${i('send')}Send invites</button></footer>`,true);
+  const L=$('.l',m),R=$('.r',m);
+  function left(){
+    const exist=sh.g!=='__new'?members(sh.g):[];
+    L.innerHTML=`<label class="fld"><span>Add to group</span><select class="inp" id="shg">${gs.map(g=>`<option value="${g.id}" ${g.id===sh.g?'selected':''}>${esc(g.name)} (${members(g.id).length} people)</option>`).join('')}<option value="__new" ${sh.g==='__new'?'selected':''}>New group…</option></select></label>
+      ${sh.g==='__new'?`<label class="fld"><span>Group name</span><input class="inp" id="shn" placeholder="Legal advisors" value="${esc(sh.name)}"></label>`:''}
+      <div class="fld"><span>People, by work email</span><div class="chips" id="shc">${sh.emails.map((e,k)=>`<span class="chip ${PERSONAL.includes(e.split('@')[1])?'w':''}">${esc(e)}<button data-rm="${k}" aria-label="Remove ${esc(e)}">${i('x','s')}</button></span>`).join('')}<input id="she" placeholder="${sh.emails.length?'Add another':'name@firm.com, then Enter'}"></div><div id="shw"></div></div>
+      <div class="fld"><span>What ${sh.g==='__new'?'this group':esc(group(sh.g).name)} can open</span><div class="lvl">${fos.map(f=>`<span style="display:flex;gap:8px;align-items:center" class="ell">${i(f.inbox?'inbox':'folder')}${esc(f.name)}</span><select class="inp" data-fo="${f.id}" style="height:28px">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${sh.perms[f.id]===k?'selected':''}>${v}</option>`).join('')}</select>`).join('')}</div>
+        ${exist.length?`<div class="faint" style="font-size:12px;margin-top:4px">Changing these also changes access for the ${exist.length} people already in this group.</div>`:''}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="fld"><span>Access ends</span><select class="inp" id="shx">${[[30,'In 30 days'],[60,'In 60 days'],[90,'In 90 days'],[365,'In 1 year']].map(x=>`<option value="${x[0]}" ${sh.exp===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+      <label class="fld"><span>Before first view</span><label style="display:flex;gap:8px;align-items:center;height:32px"><input type="checkbox" id="shd" ${sh.nda?'checked':''} style="accent-color:var(--accent)">Must accept the confidentiality terms</label></label></div>`;
+    $('#shg',L).onchange=e=>{sh.g=e.target.value;load();left();right()};
+    const n=$('#shn',L);if(n)n.oninput=()=>{sh.name=n.value;right()};
+    $$('[data-fo]',L).forEach(s=>s.onchange=()=>{sh.perms[s.dataset.fo]=s.value;right()});
+    $('#shx',L).onchange=e=>{sh.exp=+e.target.value;right()};$('#shd',L).onchange=e=>{sh.nda=e.target.checked;right()};
+    $$('[data-rm]',L).forEach(b=>b.onclick=()=>{sh.emails.splice(+b.dataset.rm,1);left();right()});
+    const inp=$('#she',L),add=()=>{const v=inp.value.trim().replace(/[,;]$/,'').toLowerCase();if(!v)return true;
+      if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(v)){$('#shw',L).innerHTML='<div class="note r" style="margin-top:6px">That does not look like an email address.</div>';return false}
+      if(sh.emails.includes(v)||PEOPLE.some(p=>email(p)===v)){$('#shw',L).innerHTML='<div class="note a" style="margin-top:6px">That person already has access or is already listed.</div>';return false}
+      sh.emails.push(v);left();right();$('#she',L).focus();return true};
+    inp.onkeydown=e=>{if(['Enter',',',' ',';','Tab'].includes(e.key)&&inp.value.trim()){e.preventDefault();add()}else if(e.key==='Backspace'&&!inp.value&&sh.emails.length){sh.emails.pop();left();right();$('#she',L).focus()}};
+    inp.onblur=()=>{if(inp.value.trim())add()};
+    warn();
+  }
+  function warn(){
+    const w=[],doms=[...new Set(sh.emails.map(e=>e.split('@')[1]))],pers=doms.filter(d=>PERSONAL.includes(d));
+    if(pers.length)w.push(`<div class="note a" style="margin-top:6px">${pers.join(', ')} is a personal mailbox, not a firm address. Check this is the right person before sending.</div>`);
+    if(sh.g!=='__new'){const known=new Set(members(sh.g).map(p=>ORG[p.org].dom)),nw=doms.filter(d=>!known.has(d)&&!PERSONAL.includes(d));if(nw.length&&known.size)w.push(`<div class="note" style="margin-top:6px">${nw.join(', ')} is a new firm for ${esc(group(sh.g).name)}. Everyone in a group sees the same files.</div>`)}
+    const el=$('#shw',L);if(el)el.innerHTML=w.join('');
+  }
+  function right(){
+    const vis=fos.filter(f=>['view','dl','orig'].includes(sh.perms[f.id])),ups=fos.filter(f=>sh.perms[f.id]==='up'),hid=fos.filter(f=>sh.perms[f.id]==='none');
+    const files=vis.flatMap(f=>filesIn(f.id).filter(x=>x.status==='pub')),unp=vis.flatMap(f=>filesIn(f.id).filter(x=>x.status!=='pub')).length;
+    R.innerHTML=`<div style="font-weight:650;margin-bottom:2px">What they will see</div><div class="mute" style="margin-bottom:10px">${files.length} ${files.length===1?'file':'files'} in ${vis.length} ${vis.length===1?'folder':'folders'}${ups.length?', plus an upload box':''}</div>
+      ${vis.map(f=>`<div style="margin-bottom:8px"><div class="see" style="font-weight:600">${i('folder')}<span class="grow ell">${esc(f.name)}</span><span class="faint" style="font-weight:400">${LSHORT[sh.perms[f.id]]}</span></div>${filesIn(f.id).filter(x=>x.status==='pub').map(x=>`<div class="see" style="padding-left:23px"><span class="ell">${esc(x.name)}</span></div>`).join('')||'<div class="see faint" style="padding-left:23px">No published files yet</div>'}</div>`).join('')}
+      ${ups.map(f=>`<div class="see" style="font-weight:600">${i('inbox')}<span class="grow ell">${esc(f.name)}</span><span class="faint" style="font-weight:400">Upload only</span></div>`).join('')}
+      ${!vis.length&&!ups.length?'<div class="note a">Nothing is shared yet. Choose at least one folder on the left.</div>':''}
+      ${unp?`<div class="note" style="margin-top:8px">${unp} unpublished ${unp===1?'file stays':'files stay'} hidden until you publish ${unp===1?'it':'them'}.</div>`:''}
+      ${hid.length?`<div style="margin-top:12px;font-weight:650">Not shared</div>${hid.map(f=>`<div class="see off">${i('folder')}<span class="ell">${esc(f.name)}</span></div>`).join('')}`:''}
+      <div class="faint" style="font-size:12px;margin-top:12px">${sh.nda?'They accept the confidentiality terms once, then sign in with a one-time code sent to their email. ':''}Every page they open is marked with their email and a view code. Access ends in ${sh.exp} days unless you extend it.</div>`;
+    const gname=sh.g==='__new'?(sh.name||'the new group'):group(sh.g).name;
+    $('#shs',m).textContent=sh.emails.length?`${sh.emails.length} ${sh.emails.length===1?'person':'people'} will be added to ${gname}.`:'Add at least one email address.';
+    warn();
+  }
+  left();right();
+  $('#shgo',m).onclick=()=>{
+    const inp=$('#she',L);if(inp.value.trim()){inp.blur();if(inp.value.trim())return}
+    if(!sh.emails.length){$('#she',L).focus();$('#shw',L).innerHTML='<div class="note a" style="margin-top:6px">Add at least one email address.</div>';return}
+    if(sh.g==='__new'&&!sh.name.trim()){$('#shn',L).focus();return}
+    if(!Object.values(sh.perms).some(v=>v!=='none')){toast('Choose at least one folder they can open.');return}
+    const snapP={...PERM},snapG=[...GROUPS],snapPe=[...PEOPLE],snapO={...ORG};
+    let gid=sh.g;if(gid==='__new'){gid='g'+Date.now();GROUPS.push({id:gid,room:S.room,name:sh.name.trim(),exp:sh.exp,nda:sh.nda})}else Object.assign(group(gid),{exp:sh.exp,nda:sh.nda});
+    for(const f of fos){const k=f.id+':'+gid;if(sh.perms[f.id]==='none')delete PERM[k];else PERM[k]=sh.perms[f.id]}
+    sh.emails.forEach((e,n)=>{const [u,d]=e.split('@');let ok=Object.keys(ORG).find(o=>ORG[o].dom===d);if(!ok){ok='o'+Date.now()+n;ORG[ok]={name:d.split('.')[0].replace(/^\w/,c=>c.toUpperCase()),dom:d,c:['o1','o2','o3','o4'][n%4]}}
+      const nm=u.split(/[._-]/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')||u;const p={id:'p'+Date.now()+n,n:nm.includes(' ')?nm:nm+' '+ORG[ok].name[0],org:ok,g:gid,st:'invited',last:null,ip:'',dev:'',em:e};PEOPLE.push(p)});
+    logEv('access','me',`Invited ${sh.emails.length} ${sh.emails.length===1?'person':'people'} to ${group(gid).name}`,S.room,NOW,{detail:`${sh.emails.join(', ')}. Expires in ${sh.exp} days`});
+    closeLayer();S.rtab='access';refreshMain();
+    toast(`Invites sent to ${sh.emails.length} ${sh.emails.length===1?'person':'people'}. (Prototype: no email is sent.)`,()=>{Object.keys(PERM).forEach(k=>delete PERM[k]);Object.assign(PERM,snapP);GROUPS.length=0;GROUPS.push(...snapG);PEOPLE.length=0;PEOPLE.push(...snapPe);EVENTS.shift()});
+  };
+};
+
+/* ---------- upload with checks (type, password, scripts and fingerprint are checked for real) ---------- */
+const MAGIC={pdf:[[0x25,0x50,0x44,0x46]],xlsx:[[0x50,0x4b,0x03,0x04]],docx:[[0x50,0x4b,0x03,0x04]],pptx:[[0x50,0x4b,0x03,0x04]],png:[[0x89,0x50,0x4e,0x47]],jpg:[[0xff,0xd8,0xff]],jpeg:[[0xff,0xd8,0xff]]};
+async function inspectFile(F){
+  const ext=(F.name.split('.').pop()||'').toLowerCase(),out={ext,notes:{}};
+  if(!MAGIC[ext])return{...out,block:`.${ext} files are not accepted. Send a PDF, Excel, Word, PowerPoint or image file.`};
+  const head=new Uint8Array(await F.slice(0,8).arrayBuffer());
+  if(!MAGIC[ext].some(sig=>sig.every((b,k)=>head[k]===b)))return{...out,block:`The content is not a real ${ext.toUpperCase()} file. The name and what is inside do not match.`};
+  out.notes[0]=`Content really is ${ext.toUpperCase()} (checked in your browser)`;
+  if(F.size<60e6){try{const buf=await F.arrayBuffer();
+    if(crypto.subtle){const d=await crypto.subtle.digest('SHA-256',buf);out.sha=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+    if(ext==='pdf'){const t=new TextDecoder('latin1').decode(buf);
+      if(/\/Encrypt\b/.test(t))return{...out,block:'Password protected. Ask the sender for an unlocked copy.'};
+      out.pages=(t.match(/\/Type\s*\/Page\b(?!s)/g)||[]).length||null;
+      const js=/\/(JavaScript|JS)\b/.test(t),emb=/\/EmbeddedFile\b/.test(t),act=/\/(OpenAction|Launch)\b/.test(t);
+      out.notes[3]=js||emb||act?`Found and removed: ${[js&&'scripts',emb&&'attached files',act&&'auto-run actions'].filter(Boolean).join(', ')}`:'No scripts or attachments found (checked in your browser)';
+      if(!/%%EOF\s*$/.test(t.slice(-1024))){out.repaired=true;out.notes[2]='End of file marker was missing. Structure rebuilt'}
+    }}catch(e){}}
+  return out;
+}
+async function addUploads(list){
+  if(!list.length)return;
+  const fo=staff()?S.folder:'inbox',made=[];
+  for(const F of list){
+    const r=await inspectFile(F),type=r.ext==='pdf'?'pdf':['png','jpg','jpeg'].includes(r.ext)?'img':['xlsx'].includes(r.ext)?'xlsx':'pdf';
+    const f={id:'u'+Date.now()+made.length,folder:fo,name:F.name,type,pages:type==='pdf'?(r.pages||3):1,bytes:F.size,mod:0,by:who().id,status:r.block?'blocked':'checking',step:0,ver:1,uploaded:true,reason:r.block,notes:r.notes,sha:r.sha,repaired:r.repaired};
+    FILES.push(f);made.push(f);
+  }
+  const ok=made.filter(f=>f.status==='checking'),bad=made.length-ok.length;
+  logEv('upload',who().id,`Uploaded ${made.length} ${made.length===1?'file':'files'} to ${folder(fo).name}`,S.room,NOW,{detail:bad?`${bad} blocked`:'Checks running'});
+  S.sel=new Set([made[0].id]);S.cur=made[0].id;refreshMain();
+  toast(`${ok.length?`Checking ${ok.length} ${ok.length===1?'file':'files'}. Nobody can open ${ok.length===1?'it':'them'} until you publish.`:''}${bad?` ${bad} blocked, see the reason in the details panel.`:''}`.trim());
+  ok.forEach((f,n)=>runPipeline(f,500+n*250));
+}
+function runPipeline(f,delay=600){
+  const next=()=>{if(!FILES.includes(f))return;f.step++;if(f.step>=STEPS.length){f.status=staff()&&f.folder!=='inbox'?'unpub':'review';delete f.step}if(S.active==='main'&&S.view==='room')refreshMain();if(f.status==='checking')setTimeout(next,650+Math.random()*500)};
+  setTimeout(next,delay);
+}
+$('#filepick').onchange=e=>{addUploads([...e.target.files]);e.target.value=''};
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+
+/* ---------- search palette ---------- */
+function openPalette(){
+  closeLayer();
+  const p=h(`<div class="scrim" style="display:block;background:rgba(14,18,32,.2)"><div class="pal"><div class="q">${i('search')}<input placeholder="Search files, people and actions" aria-label="Search"><kbd>Esc</kbd></div><div class="rs"></div></div></div>`);
+  p.addEventListener('mousedown',e=>{if(e.target===p)closeLayer()});
+  $('#layer').append(p);
+  const inp=$('input',p),rs=$('.rs',p);let items=[],at=0;
+  const all=()=>{
+    const out=[];
+    for(const f of FILES){const r=roomOf(f);if(!myRooms().includes(r))continue;if(!staff()&&!canSee(f,S.viewAs))continue;out.push({g:'Files',ic:f.type,t:f.name,s:`${ROOMS[r].name} · ${folder(f.folder).name}`,fn:()=>openDoc(f.id)})}
+    for(const r of myRooms())out.push({g:'Rooms',ic:'folder',t:ROOMS[r].name,s:ROOMS[r].kind,fn:()=>ACT.openRoom({dataset:{r}})});
+    if(staff()){
+      for(const q of PEOPLE)out.push({g:'People',ic:'users',t:q.n,s:`${ORG[q.org].name} · ${group(q.g).name}`,fn:()=>{S.view='room';S.room=group(q.g).room;S.rtab='activity';S.actf='p:'+q.id;S.active='main';renderAll()}});
+      out.push({g:'Actions',ic:'userplus',t:'Invite people',s:ROOMS[S.room].name,fn:()=>{S.view='room';S.active='main';renderAll();ACT.share()}},{g:'Actions',ic:'upload',t:'Upload files',s:'To the current folder',fn:()=>{S.view='room';S.rtab='files';S.active='main';renderAll();ACT.upload()}},{g:'Actions',ic:'scan',t:'Trace a leak',s:'',fn:()=>{S.view='trace';S.active='main';renderAll()}});
+    }
+    out.push({g:'Actions',ic:'lock',t:'Lock now',s:'',fn:lockNow},{g:'Actions',ic:'moon',t:'Switch light or dark appearance',s:'',fn:()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark';store.set('theme',d.dataset.theme)}});
+    return out;
+  };
+  const draw=()=>{
+    const q=inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    items=all().filter(x=>q.every(w=>(x.t+' '+x.s).toLowerCase().includes(w)));if(!q.length)items=items.filter(x=>x.g!=='People').slice(0,40);
+    at=Math.min(at,Math.max(0,items.length-1));let g='';
+    rs.innerHTML=items.map((x,k)=>`${x.g!==g?`<div class="gh">${g=x.g}</div>`:''}<button class="it ${k===at?'on':''}" data-k="${k}">${i(x.ic)}<span class="ell">${esc(x.t)}</span><small class="ell">${esc(x.s)}</small></button>`).join('')||'<div class="empty" style="padding:28px"><b>No results</b>Try a file name, a person or a firm.</div>';
+    $$('.it',rs).forEach(b=>{b.onclick=()=>{closeLayer();items[+b.dataset.k].fn()};b.onmousemove=()=>{if(at!==+b.dataset.k){at=+b.dataset.k;$$('.it',rs).forEach(z=>z.classList.toggle('on',z===b))}}});
+    $('.it.on',rs)?.scrollIntoView({block:'nearest'});
+  };
+  inp.oninput=()=>{at=0;draw()};
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();at=Math.min(items.length-1,at+1);draw()}if(e.key==='ArrowUp'){e.preventDefault();at=Math.max(0,at-1);draw()}if(e.key==='Enter'&&items[at]){closeLayer();items[at].fn()}};
+  draw();inp.focus();
+}
+
+/* ---------- lock (long sessions keep their place) ---------- */
+function lockNow(){
+  closeLayer();const L=$('#lock'),n=S.tabs.length;
+  L.innerHTML=`<div class="lockc">${av(who())}<h2>Session locked</h2><div class="mute">${n?`Your ${n} open ${n===1?'document is':'documents are'} kept, each on the page you left.`:'Everything is kept as you left it.'} Enter the 6 digit code from your authenticator to continue.</div><input class="inp code mono" inputmode="numeric" maxlength="6" placeholder="······" aria-label="6 digit code"><div class="faint" id="lke" style="font-size:12px;min-height:18px">Prototype: any 6 digits unlock.</div></div>`;
+  L.hidden=false;const inp=$('input',L);inp.focus();
+  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');if(inp.value.length===6){L.hidden=true;L.innerHTML='';armIdle();toast('Unlocked. You are back where you stopped.')}};
+}
+let idleT;function armIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if($('#lock').hidden)lockNow()},15*60e3)}
+['mousemove','keydown','mousedown','wheel'].forEach(ev=>window.addEventListener(ev,()=>{if($('#lock').hidden)armIdle()},{passive:true}));
+
+/* ---------- new room ---------- */
+ACT.newRoom=()=>{
+  const m=modal(`<header><h2>New room</h2></header><div class="mb"><label class="fld"><span>Name</span><input class="inp" id="nr1" placeholder="Project Cedar"></label>
+    <label class="fld"><span>Start from</span><select class="inp" id="nr2"><option value="deal">Deal room: Financials, Legal, Commercial, HR, Operations, Seller uploads</option><option value="inv">Investor room: Quarterly reports, one private folder per investor</option></select></label>
+    <label class="fld"><span>Portal deal ID, optional</span><input class="inp" id="nr3" placeholder="DL-2310"></label>
+    <div class="note">The room sends its events to that deal in the Surge portal. It never reads portal data. New rooms start with no outside access.</div></div>
+    <footer><span class="grow"></span><button class="btn" data-act="closeLayer">Cancel</button><button class="btn dark" id="ok">Create room</button></footer>`);
+  $('#ok',m).onclick=()=>{const v=$('#nr1',m).value.trim();if(!v){$('#nr1',m).focus();return}const id='r'+Date.now(),deal=$('#nr2',m).value==='deal';
+    ROOMS[id]={name:v,sub:deal?'New deal room':'New investor room',kind:deal?'Deal room':'Investor room',stage:'Setting up',portal:$('#nr3',m).value.trim()||null};
+    (deal?['01 Financials','02 Legal','03 Commercial','04 HR','05 Operations','Seller uploads']:['Quarterly reports']).forEach((n,k)=>FOLDERS.push({id:id+'_'+k,room:id,name:n,inbox:n==='Seller uploads'}));
+    closeLayer();ACT.openRoom({dataset:{r:id}});toast(`${v} created with the standard folders. Nobody outside Surge can see it yet.`)};
+};
+
+/* ---------- start ---------- */
+document.documentElement.dataset.theme=store.get('theme','');
+renderAll();armIdle();
+runPipeline(file('debt'),2600);
+</script></body></html>

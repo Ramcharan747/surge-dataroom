@@ -1,0 +1,11 @@
+[Unit]
+Description=Surge data room background jobs (all worker pools together)
+Before=slices.target
+
+# Every pool's workers live under this slice, so together they can never take more than this,
+# whatever one file does. The API, Postgres, the document service and clamd sit outside it.
+# Inside, dataroom/jobs.py gives each worker its own cgroup with its own memory.max.
+[Slice]
+MemoryMax=3584M
+MemorySwapMax=0
+CPUWeight=50

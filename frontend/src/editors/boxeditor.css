@@ -1,0 +1,67 @@
+/* The PDF box editor (editors/PdfBoxEditor.tsx). Figma page "PDF box editor"; prototype
+   design/prototypes/pdf-box-editor.html. Kit tokens only (styles.css :root). */
+.bx{flex:1;min-height:0;display:flex;flex-direction:column}
+.bxbar{flex:none;height:56px;padding:0 24px;background:var(--surface,#fff);border-bottom:1px solid var(--line)}
+.bxfmt{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.bxfmt .bxfont{width:168px;justify-content:space-between}
+.bxfmt .bxfont .lb{overflow:hidden;text-overflow:ellipsis}
+.bxfmt .bxsize{width:64px;justify-content:space-between}
+.bxfmt .bxb{font-weight:700;font-size:15px;width:32px;padding:0}
+.bxfmt .bxi{font-style:italic;font-family:Carlito,"Noto Serif",serif;font-size:17px;width:32px;padding:0}
+.bxfmt button:disabled{opacity:.45;cursor:default}
+.bxstatus{font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.pbar.n1000 .bxstatus{display:none}
+.pbar.n1100 .bxfmt .bxfont{width:132px}
+
+.bxdesk{flex:1;min-height:0;overflow:auto;background:var(--desk);padding:24px 24px 96px;display:flex;flex-direction:column;align-items:center;gap:24px;outline:0;touch-action:pan-x pan-y}
+.bxpage{position:relative;flex:none;background:#fff;box-shadow:0 1px 3px rgba(8,20,47,.08);user-select:none;-webkit-user-select:none}
+.bxpage>img{position:absolute;inset:0;display:block;pointer-events:none}
+
+/* a box: invisible until hovered, selected, or Show all boxes */
+.bxbox{position:absolute;cursor:default;outline:0}
+.bxbox::before{content:"";position:absolute;inset:-4px;border:1px dashed transparent;pointer-events:none;border-radius:2px}
+.bxbox:hover::before,.bxbox.all::before{border-color:var(--slate)}
+.bxbox.sel{cursor:move}
+.bxbox.sel::before{border:1.5px solid var(--sky)}
+.bxbox.ed{cursor:text}
+.bxbox.ed::before{border:2px solid var(--sky)}
+.bxbox.cov.sel::before{border:1.5px dashed var(--slate)}
+.bxbox.drag{z-index:2}
+
+/* the text drawn in the browser: while typing, and until the server's page arrives */
+.bxtext{position:absolute;inset:0;background:#fff;white-space:pre-wrap;overflow-wrap:break-word;outline:0;overflow:visible;user-select:text;-webkit-user-select:text}
+.bxtext.live{cursor:text;min-height:100%;height:auto;bottom:auto}
+
+/* handles: drawn 8, hit 44 */
+.bxh{position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid var(--sky);z-index:3;touch-action:none}
+.bxh::after{content:"";position:absolute;inset:-18px}
+.bxh.nw{left:-8px;top:-8px;cursor:nwse-resize}.bxh.n{left:calc(50% - 4px);top:-8px;cursor:ns-resize}.bxh.ne{right:-8px;top:-8px;cursor:nesw-resize}
+.bxh.e{right:-8px;top:calc(50% - 4px);cursor:ew-resize}.bxh.se{right:-8px;bottom:-8px;cursor:nwse-resize}.bxh.s{left:calc(50% - 4px);bottom:-8px;cursor:ns-resize}
+.bxh.sw{left:-8px;bottom:-8px;cursor:nesw-resize}.bxh.w{left:-8px;top:calc(50% - 4px);cursor:ew-resize}
+.bxbox.cov .bxh{display:none}
+.bxghost{position:absolute;border:1px dashed var(--slate);pointer-events:none}
+.bxtip{position:absolute;left:0;top:calc(100% + 8px);background:var(--navy-2);color:#fff;font:500 12px/16px "Noto Sans",sans-serif;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:4}
+
+.bxempty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);padding:24px;text-align:center}
+.bxempty b{color:var(--ink);font-size:15px;font-weight:600}
+
+/* phone: the bottom toolbar and the sheets */
+.bxptools{flex:none;display:flex;justify-content:space-between;padding:2px 12px calc(2px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line)}
+.bxptools button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--ink)}
+.bxptools svg.i{width:22px;height:22px}
+.bxptools button:disabled{opacity:.4}
+.bx.ph .bxdesk{padding:16px 16px 24px;gap:16px}
+.bx.ph .bxh::after{inset:-22px}
+.bxsheet{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px}
+.bxta{width:100%;min-height:150px;border:0;border-radius:10px;background:var(--hover);padding:12px;font:17px/23px Carlito,"Noto Sans",sans-serif;resize:vertical;outline:0;color:var(--ink)}
+.bxnote{font-size:13px;color:var(--muted)}
+.bxrow{display:flex;align-items:center;min-height:52px;gap:8px;border-bottom:1px solid var(--line)}
+.bxrow small{display:block;font-size:12px;color:var(--muted)}
+.bxstep,.bxbi{display:flex;align-items:center;gap:8px}
+.bxstep button,.bxbi button{width:44px;height:44px;border-radius:8px;background:var(--hover);display:grid;place-items:center;font-size:18px}
+.bxbi button.on{background:var(--sel)}
+.bxstep .num{min-width:36px;text-align:center}
+.bxseg{display:flex;background:var(--hover);border-radius:8px;padding:2px}
+.bxseg button{flex:1;height:44px;border-radius:6px;font-weight:500}
+.bxseg button.on{background:var(--surface,#fff);box-shadow:0 1px 2px rgba(8,20,47,.08)}
+.bxbox.over.sel::before{border-bottom-style:dashed}

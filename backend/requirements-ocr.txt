@@ -1,0 +1,17 @@
+# Optional. The server already OCRs with Ubuntu's ocrmypdf 15.2, tesseract-ocr and ghostscript (apt,
+# 13 Nov 2026). Installing this into the venv makes the document service use OCRmyPDF 17 instead
+# (dataroom/convert.py, ocr_command), which draws pages with pypdfium2 and needs no Ghostscript (AGPL).
+# Tesseract (apt) is still needed. Not installed by deploy.sh. Versions as measured on the Mac.
+ocrmypdf==17.14.2
+attrs==26.1.0
+charset-normalizer==3.5.3
+fonttools==4.68.0
+fpdf2==2.9.0
+img2pdf==0.6.3
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+pdfminer.six==20260107
+referencing==0.37.0
+rich==15.0.0
+rpds-py==2026.9.1
+uharfbuzz==0.57.0

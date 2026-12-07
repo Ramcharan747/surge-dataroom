@@ -1,0 +1,246 @@
+/* Branches (package J and K's grid, 16 Nov 2026): the branch menu, View as, the branch panel, Needs update,
+   the Share dialog's Sees column, file details, Who sees what and the recipient's Request this.
+   Drawn from design/prototypes/branches.html (Figma page "Branches", B1 to B14). Tokens only from styles.css:
+   Surge navy, sky and slate, greys from the navy, --c0..--c7 for firms, red only for Held and the lost count.
+   Type: 22/600, 15/600, 14, 13, 12/500. Rows, switches and options are 44 px tall. Layout changes animate 220 ms. */
+
+/* ------------------------------------------------------------ the branch control on the file name (B1) */
+.bctl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 10px;border-radius:var(--r);font-size:13px;font-weight:500;color:var(--ink);max-width:240px;transition:background-color .1s}
+.bctl .v{color:var(--muted);font-weight:400}
+.bctl svg{color:var(--muted)}
+.bctl:hover,.bctl.open{background:var(--hover)}
+.bctl.br{background:var(--sel)}
+.bctl.br>svg:first-child{color:var(--sky)}
+.bctl .ell{min-width:0}
+
+/* the menu: a tree, Main first, children indented under their parent */
+.brpop{position:fixed;z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--pop);padding:4px;animation:menuin .12s ease-out;max-height:calc(100vh - 24px);overflow:auto}
+.brpop.tree{width:540px;max-width:calc(100vw - 16px)}
+.brpop hr{border:0;border-top:1px solid var(--line-2);margin:4px 0}
+.brpop .mh{padding:8px 10px 4px;font-size:12px;font-weight:500;color:var(--muted)}
+.trow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 8px 6px 12px;border-radius:4px;position:relative;text-align:left;cursor:pointer}
+.trow:hover,.trow.kb{background:var(--hover)}
+.trow.cur{background:var(--sel)}
+.trow.cur .nm{font-weight:600}
+.trow .tl{position:relative;width:16px;align-self:stretch;flex:none}
+.trow .tl::before{content:"";position:absolute;left:7px;top:-6px;height:34px;border-left:1px solid var(--line)}
+.trow .tl::after{content:"";position:absolute;left:7px;top:28px;width:8px;border-top:1px solid var(--line)}
+.trow .tl.c{width:calc(16px + 20px * var(--d,1))}
+.trow .tl.c::before,.trow .tl.c::after{left:calc(7px + 20px * var(--d,1))}
+.trow .tl.c i{position:absolute;left:7px;top:-6px;bottom:-6px;border-left:1px solid var(--line)}
+.trow .tl.c.last i{display:none}
+.trow svg.ti{color:var(--muted)}
+.trow .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.trow .nm{font-size:14px;line-height:20px;font-weight:500}
+.trow .t small{font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .st{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.trow .st.k{color:var(--ink);font-weight:500}
+.trow .st.bad{color:var(--red);font-weight:500}
+.trow .up{font-size:12px;font-weight:500;color:var(--sky);height:28px;padding:0 6px;border-radius:4px}
+.trow .up:hover{background:rgba(0,163,255,.08)}
+.trow .more{display:grid;place-items:center;width:28px;height:28px;border-radius:4px;color:var(--faint);opacity:0;transition:opacity .1s;flex:none}
+.trow:hover .more,.trow .more:focus-visible,.trow.kb .more{opacity:1}
+.trow .more:hover{background:var(--surface);color:var(--ink)}
+.trow .more svg circle{fill:currentColor}
+.bmi{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:4px;font-size:13px;color:var(--ink);text-align:left}
+.bmi:hover,.bmi.kb{background:var(--hover)}
+.bmi.cur{background:var(--sel)}
+.bmi.cur .mt>span{font-weight:600}
+.bmi.d,.bmi.d svg{color:var(--red)}
+.bmi svg{color:var(--muted)}
+.bmi .mt{display:flex;flex-direction:column;min-width:0;flex:1}
+.bmi .mt>span{font-size:13px;line-height:18px}
+.bmi .mt small{font-size:12px;line-height:16px;color:var(--muted)}
+.bmi .ck{color:var(--ink)}
+.avs{display:inline-flex;gap:2px;flex:none;align-items:center}
+.avs .av{margin:0}
+.avs .more{font-size:12px;color:var(--muted);margin-left:4px}
+
+/* ------------------------------------------------------------ the View as line (B2, B3): one fixed line under the bar */
+.valw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.2,0,0,1);flex:none}
+.valw.open{grid-template-rows:1fr}
+.valw>div{overflow:hidden;min-height:0}
+.val{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 16px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+.val svg{color:var(--muted);flex:none}
+.val b{font-weight:600}
+.val .d{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.swb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;cursor:pointer;font-size:13px;color:var(--ink);border-radius:var(--r)}
+.swb:disabled{cursor:default;opacity:.6}
+.swt.dis{opacity:.45}
+
+/* what is drawn over a page: See through (staff), a lost mark, a mark being placed, a recipient's box */
+.bmk{position:absolute;pointer-events:none;border-radius:1px}
+.bmk.see{background:rgba(8,20,47,.16);box-shadow:inset 0 -2px 0 rgba(8,20,47,.7)}
+.bmk.lost{outline:1.5px dashed var(--sky);outline-offset:1px}
+.bmk.place{background:rgba(0,163,255,.14);outline:1.5px dashed var(--sky)}
+.bplace{position:absolute;inset:0;cursor:crosshair;z-index:2}
+.btag{position:absolute;z-index:3;font-size:11px;line-height:16px;padding:1px 6px;background:var(--surface);border:1px solid var(--sky);border-radius:4px;color:var(--ink);white-space:nowrap;pointer-events:none;transform:translateY(6px)}
+.bask{position:absolute;z-index:3;border-radius:1px;cursor:pointer}
+.bask:hover,.bask.hot,.bask:focus-visible{outline:1.5px solid var(--focus,#1d6fd6);outline-offset:2px}
+.rqbtn{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--pop);font-size:13px;font-weight:500;color:var(--ink);animation:menuin .12s ease-out;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
+.rqbtn::before{content:"";position:absolute;inset:-6px}
+.rqbtn:hover{background:var(--sunk)}
+.rqbtn.done{color:var(--muted);font-weight:400;cursor:default}
+.rqbtn svg{color:var(--muted)}
+
+/* ------------------------------------------------------------ the side panel (B7, B8, B9): 0 to 320 px, animated */
+.bside{width:320px;flex:none;border-left:1px solid var(--line);background:var(--surface);overflow:hidden;padding:0;display:flex;flex-direction:column;animation:bsidein .22s cubic-bezier(.2,0,0,1)}
+@keyframes bsidein{from{width:0}}
+.bside>.in{width:320px;height:100%;display:flex;flex-direction:column;min-height:0}
+.bp-h{display:flex;align-items:center;gap:8px;padding:16px 16px 0}
+.bp-h svg{color:var(--ink-2)}
+.bp-sub{padding:2px 16px 0 40px;font-size:12px;line-height:16px;color:var(--muted)}
+.bp-sub .link{font-size:12px}
+.bp-tabs{display:flex;gap:16px;margin:8px 16px 0;border-bottom:1px solid var(--line-2)}
+.bp-tabs button{height:40px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.bp-tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.bp-scroll{flex:1;min-height:0;overflow:auto;padding:16px}
+.bp-sec{padding:4px 0 16px;border-bottom:1px solid var(--line-2);margin-bottom:12px}
+.bp-sec:last-child{border-bottom:0;margin-bottom:0}
+.bp-sech{display:flex;align-items:center;min-height:28px;font-size:12px;font-weight:500;color:var(--muted)}
+.bp-sech .grow{flex:1}
+.bp-row{display:flex;align-items:center;gap:10px;min-height:44px}
+.bp-row .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.bp-row .t>span{font-size:13px;line-height:18px;font-weight:500}
+.bp-row .t small{font-size:12px;line-height:16px;color:var(--muted)}
+.bp-row>svg{color:var(--muted)}
+.bp-lrow{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;border-radius:var(--r);text-align:left}
+.bp-lrow:disabled{cursor:default;opacity:1}
+.bp-lrow .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.bp-lrow .t>span{font-size:14px;line-height:20px;font-weight:500}
+.bp-lrow .t small{font-size:12px;line-height:16px;color:var(--muted)}
+.bp-lrow.off .t>span{color:var(--muted)}
+.bp-card{background:var(--sunk);border-radius:var(--r2);padding:12px;display:flex;flex-direction:column;gap:6px}
+.bp-card+.bp-card{margin-top:8px}
+.bp-card .sup{font-size:13px;line-height:18px}
+.bp-card .meta{font-size:12px;line-height:16px;color:var(--muted)}
+.bp-card .acts{display:flex;gap:8px;padding-top:4px;align-items:center}
+.bp-card.row{flex-direction:row;align-items:center;margin-top:8px}
+.bp-hist{width:100%;text-align:left;margin-bottom:8px;background:none;border:1px solid var(--line-2)}
+.bp-hist.on{background:var(--sel);border-color:var(--sel)}
+.bp-hist .top{display:flex;gap:8px;font-size:13px;line-height:18px;font-weight:500}
+.bp-hist.on .top b{font-weight:600}
+.bp-sel{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 6px 0 8px;border-radius:var(--r);font-size:13px;color:var(--ink);white-space:nowrap;max-width:100%}
+.bp-sel svg{color:var(--faint)}
+.bp-sel:hover,.bp-sel.open{background:var(--hover)}
+.bp-sel.fixed{color:var(--muted);cursor:default}.bp-sel.fixed:hover{background:none}
+.bp-foot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex:none}
+.bp-note{font-size:13px;color:var(--muted);padding:4px 0}
+.mrow{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;padding:0 4px;border-radius:4px}
+.mrow .sw{width:14px;height:8px;background:var(--navy-2);flex:none}
+.mrow .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .meta{font-size:12px;color:var(--muted)}
+.lostn{display:flex;align-items:center;gap:6px;min-height:28px;font-size:13px;color:var(--red)}
+.lostn b{font-weight:600}
+
+/* ------------------------------------------------------------ compare (B10): two or three columns, never merged */
+.bcmp{display:grid;grid-template-columns:repeat(var(--n),1fr);border-top:1px solid var(--line-2)}
+.bcmp>div{padding:16px 20px 24px;border-right:1px solid var(--line-2);font-size:13px;line-height:20px;min-width:0}
+.bcmp>div:last-child{border-right:0}
+.bcmp ins{text-decoration:underline;font-weight:600}
+.bcmp .ct{font-size:13px;font-weight:600}
+.bcmp .cs{font-size:12px;line-height:16px;color:var(--muted);margin-bottom:10px}
+.bdlg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px}
+.bdlg .scrim{position:absolute;inset:0;background:rgba(8,20,47,.32);animation:bfade .16s ease-out}
+@keyframes bfade{from{opacity:0}}
+.bdlg .box{position:relative;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-width:100%;animation:bdlgin .18s cubic-bezier(.2,0,0,1)}
+@keyframes bdlgin{from{opacity:0;transform:translateY(8px)}}
+.bdlg header{display:flex;gap:8px;padding:24px 24px 12px}
+.bdlg header .sup{font-size:13px;color:var(--muted)}
+.bdlg .body{padding:4px 24px 8px;overflow:auto;min-height:0}
+.bdlg footer{display:flex;align-items:center;gap:10px;padding:16px 24px;border-top:1px solid var(--line-2)}
+.bdlg footer .meta{font-size:12px;color:var(--muted)}
+
+/* ------------------------------------------------------------ Share: the Sees column and firm split (B6) */
+.sees{width:204px;flex:none;display:flex}
+.shcolh{display:flex;align-items:center;min-height:28px;font-size:12px;font-weight:500;color:var(--muted)}
+.shcolh .sees{padding-left:8px}
+.seesb{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 6px 0 8px;border-radius:var(--r);font-size:13px;color:var(--ink);white-space:nowrap;max-width:100%;min-width:0}
+.seesb svg{color:var(--faint);flex:none}
+.seesb svg.br{color:var(--muted)}
+.seesb:hover,.seesb.open{background:var(--hover)}
+.seesb.fixed{color:var(--muted);cursor:default}.seesb.fixed:hover{background:none}
+.fmline{padding:0 0 8px 46px;display:flex;flex-direction:column;gap:2px;animation:bfade .16s}
+.fmline .l1{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13px;cursor:pointer;text-align:left}
+.fmline .l2{display:flex;align-items:center;gap:8px;min-height:28px;padding-left:24px;font-size:12px;color:var(--muted)}
+.fmline .l2 svg{color:var(--muted)}
+.bcb{width:16px;height:16px;border-radius:4px;border:1px solid #c9cfdb;display:grid;place-items:center;flex:none;background:var(--surface);transition:background-color .12s}
+.bcb.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.bcb svg{width:12px;height:12px;stroke-width:2.4}
+.shapart{color:var(--muted)}
+.modal.shd.wsees{width:min(100%,760px)}
+.shcolh .shcan{width:104px;flex:none}
+.shnote{font-size:12px;color:var(--muted)}
+
+/* ------------------------------------------------------------ file details: Branches (B11) */
+.dbr .brow{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;text-align:left;border-radius:var(--r);padding:0 4px;margin:0 -4px;width:calc(100% + 8px)}
+.dbr .brow:hover{background:var(--hover)}
+.dbr .brow .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.dbr .brow .t>span{font-size:13px;line-height:18px;font-weight:500}
+.dbr .brow .t small{font-size:12px;line-height:16px;color:var(--muted)}
+.dbr .brow svg{color:var(--muted)}
+.dbr .brow.add{min-height:36px;color:var(--ink-2);font-size:13px}
+.fchip{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:600;background:var(--cb,var(--sel));color:var(--ci,var(--ink-2));flex:none}
+
+/* ------------------------------------------------------------ Who sees what (B12, under Access) */
+.wsw{padding:24px 32px;min-width:0}
+.wsw .head{display:flex;align-items:center;gap:12px}
+.wsw .head .sub{font-size:13px;color:var(--muted)}
+.wsw .fsel{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:var(--r);font-size:13px;background:var(--surface)}
+.wsw .fsel svg{color:var(--faint)}
+.wsw .scroll{overflow:auto;margin-top:16px}
+.gtable{border-collapse:collapse;min-width:100%}
+.gtable th{height:44px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:0 10px;white-space:nowrap}
+.gtable th .f{display:flex;align-items:center;gap:8px;color:var(--ink-2);max-width:150px}
+.gtable td{height:44px;border-bottom:1px solid var(--line-2);padding:0;white-space:nowrap}
+.gtable td.fn{padding:0 10px 0 0;font-size:13px;font-weight:500;width:290px;max-width:290px}
+.gtable td.fn>span{display:flex;align-items:center;gap:8px;min-width:0}
+.gtable td.fn .ell{min-width:0}
+.gcell{display:flex;align-items:center;gap:6px;width:168px;height:44px;padding:0 10px;font-size:13px;text-align:left;color:var(--ink)}
+.gcell:hover,.gcell.open{background:var(--hover)}
+.gcell svg{color:var(--muted)}
+.gcell.none{color:var(--faint)}
+.gcell.prep{color:var(--muted)}
+.gcell.held{color:var(--red)}.gcell.held svg{color:var(--red)}
+.gcell .plus{margin-left:auto;font-size:12px;color:var(--muted)}
+.gpop{position:fixed;z-index:80;width:280px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--pop);padding:12px;display:flex;flex-direction:column;gap:4px;animation:menuin .12s ease-out}
+.gpop .sup{font-size:13px;font-weight:600}
+.gpop .meta{font-size:12px;line-height:16px;color:var(--ink-2)}
+.wsw .foot{font-size:12px;color:var(--muted);margin-top:12px}
+.accsw{display:flex;justify-content:flex-end;padding:16px 32px 0}
+
+/* ------------------------------------------------------------ a recipient's file that is not ready (B14) */
+.bprep{display:grid;place-items:center;flex:1;min-height:0;height:100%}
+.bprep>div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-top:-10vh}
+.bprep svg.i{width:24px;height:24px;stroke-width:1.4;color:var(--muted)}
+.bprep .sup{font-size:13px;color:var(--muted);max-width:420px}
+.rqdlg textarea{width:100%;height:96px;padding:8px 10px;resize:none;border:1px solid var(--line);border-radius:var(--r);font-size:13px;background:var(--surface)}
+.rqdlg textarea:focus{border-color:var(--focus,#1d6fd6)}
+
+@media (prefers-reduced-motion:reduce){.valw,.bside,.brpop,.gpop,.bdlg .box,.bdlg .scrim{transition:none!important;animation:none!important}}
+
+/* ------------------------------------------------------------ History (B8, Ram 16 Nov: version history first) */
+.hday{font-size:12px;font-weight:500;line-height:16px;color:var(--muted);padding:16px 0 4px}
+.hent{border-radius:var(--r2)}
+.hent.on{background:var(--sel)}
+.hbtn{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:8px;text-align:left;border-radius:var(--r2);background:none}
+.hbtn:hover{background:var(--hover)}
+.hent.on .hbtn:hover{background:none}
+.hbtn .av{margin-top:1px}
+.hgap{width:28px;flex:none}
+.hbtn .t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.hline{font-size:13px;line-height:18px;color:var(--ink)}
+.hline b{font-weight:500}
+.hname{font-size:15px;line-height:20px;font-weight:600;color:var(--ink);padding-bottom:4px}
+.hbtn small{font-size:12px;line-height:16px;color:var(--muted)}
+.hent.live .hbtn small{color:var(--ink-2)}
+.hsw{width:10px;height:10px;border-radius:2px;flex:none;margin-top:5px;background:var(--ci)}
+.hacts{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 8px 12px 46px}
+/* Show changes: each person's marks in their colour; the previewed change outlined in sky */
+.bmk.who{background:color-mix(in srgb,var(--ci) 18%,transparent);box-shadow:inset 0 -2px 0 var(--ci)}
+.bmk.hl{outline:2px solid var(--sky);outline-offset:2px}
+/* See through (team only): the hidden words in an outlined box, who redacted them and when */
+.bmk.st{background:var(--surface);outline:1.5px solid var(--navy);outline-offset:0;color:var(--ink);font-size:12px;line-height:1.2;overflow:visible;display:flex;align-items:center;padding:0 2px;pointer-events:auto}
+.bmk.st .w{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bmk.st .by{position:absolute;left:0;top:calc(100% + 2px);white-space:nowrap;font-size:12px;font-weight:500;line-height:16px;padding:0 6px;border-radius:4px;background:var(--navy);color:#fff;opacity:0;transition:opacity .1s;z-index:2}
+.bmk.st:hover .by,.bmk.st:focus .by{opacity:1}

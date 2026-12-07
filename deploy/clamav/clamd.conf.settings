@@ -1,0 +1,48 @@
+# Settings to set in /etc/clamav/clamd.conf (Debian/Ubuntu: edit the file, or run
+# `dpkg-reconfigure clamav-daemon`; keep the package's other defaults).
+
+# Only a local socket. Ubuntu's package starts clamd from a systemd socket (clamav-daemon.socket),
+# so the socket's owner and mode come from that unit, not from LocalSocketGroup/LocalSocketMode here:
+# see clamav-daemon.socket.override.conf. The path must match the socket unit's ListenStream
+# (/var/run is a link to /run).
+LocalSocket /run/clamav/clamd.ctl
+FixStaleSocket yes
+# No TCPSocket / TCPAddr lines at all.
+
+User clamav
+
+# Uploads are at most 200 MiB (backend/dataroom/config.py, max_upload). A stream longer than
+# StreamMaxLength is cut off by clamd, and the gate records it as "not scanned", never as clean.
+# Installed 13 Nov 2026 with 1024M / 1024M / 2048M, which also covers files inside archives; any value
+# of at least 210M / 210M / 400M works for us.
+StreamMaxLength 1024M
+MaxFileSize 1024M
+MaxScanSize 2048M
+MaxRecursion 17
+MaxFiles 10000
+# A file too big or too deeply packed to read in full is reported (Heuristics.Limits.Exceeded) and
+# held, instead of passing unread. NOT SET on the server yet: without it clamd answers "OK" for what it
+# could not read. Decision for Ram: see docs/DECISIONS.md, "Upload gate".
+AlertExceedsMax yes
+
+ScanPDF yes
+ScanOLE2 yes
+ScanArchive yes
+ScanHTML yes
+# Macros are never run by us, so a macro alone is not a reason to hold a file.
+AlertOLE2Macros no
+
+# Memory: block scans for the minute a reload takes, instead of holding two copies of the
+# signatures (about 2.4 GiB, ClamAV's figure). A scan that cannot connect meanwhile is "not scanned"
+# and rescanned within a minute or two.
+ConcurrentDatabaseReload no
+
+# Each scan of a 200 MB file adds about 200 MB to clamd (measured: 1014 MB idle, 1223 MB peak on a
+# 198 MB PDF); the scan pool runs at most 4 at once. The server has 12.
+MaxThreads 4
+MaxQueue 50
+ReadTimeout 120
+CommandReadTimeout 30
+SelfCheck 3600
+LogTime yes
+LogFile /var/log/clamav/clamav.log

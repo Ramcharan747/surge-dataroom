@@ -1,0 +1,6 @@
+# Robust watermark layer (Adobe TrustMark). Kept separate because PyTorch is large;
+# the CPU build is used on purpose. Versions are the ones measured in docs/DECISIONS.md.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+trustmark==0.9.2

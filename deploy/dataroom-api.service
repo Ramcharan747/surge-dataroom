@@ -1,0 +1,24 @@
+[Unit]
+Description=Surge data room API
+After=network.target postgresql@16-dataroom.service
+
+[Service]
+User=dataroom
+Group=dataroom
+WorkingDirectory=/srv/dataroom/backend
+EnvironmentFile=/srv/dataroom/.env
+# Reachable only from this machine. A reverse proxy with TLS goes in front before anyone outside can use it.
+ExecStart=/srv/dataroom/backend/.venv/bin/uvicorn dataroom.asgi:app --host 127.0.0.1 --port 8800 --workers 2
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dataroom/var
+# Files made here (an edit saved, a redaction, a new document) are scanned too, over clamd's socket
+# (660, group clamav; dataroom/scan.py, default /run/clamav/clamd.ctl).
+SupplementaryGroups=clamav
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

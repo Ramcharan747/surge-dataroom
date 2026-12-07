@@ -1,0 +1,60 @@
+/* Editing tabs (Editor.tsx and editors/). Same tokens and type scale as styles.css; this file only
+   adds what the editors need. Hierarchy from size, weight and space; selection by a neutral fill. */
+
+.ed{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;container-type:inline-size}
+.edbar .ttl{max-width:420px}
+.edstate{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.ednote{width:240px}
+@container (max-width:900px){.ednote{width:150px}.edstate{display:none}}
+@container (max-width:520px){.ednote{display:none}}
+.edbody{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--desk)}
+.edload{margin:auto;color:var(--muted);display:flex;align-items:center;gap:8px;padding:24px}
+
+/* Office: the frame fills the tab */
+.edoffice{flex:1;min-height:0;display:flex;position:relative;background:var(--surface)}
+.edoffice iframe{flex:1;border:0;width:100%;height:100%}
+.edoffice .edload{position:absolute;inset:0}
+
+/* toolbars inside the editors */
+.edtools{display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surface);flex:none;position:relative;z-index:1}
+.edtools>*{flex:none}
+.edtools .grow{flex:1 1 0}
+.edtb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:var(--r);color:var(--ink-2);font-size:14px}
+.edtb:hover{background:var(--hover);color:var(--ink)}
+.edtb.on{background:var(--sel);color:var(--ink)}
+.edtb:disabled{opacity:.35;cursor:default;background:none}
+.edsel{height:30px;padding:0 6px;font-size:13px}
+.edsw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(8,20,47,.15);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink)}
+.edsw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
+.edlink{display:inline-flex;gap:6px;align-items:center;margin-left:6px}
+.edlink .inp{width:220px}
+.edpal{position:relative;display:inline-flex}
+.edcol{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.edcol i{display:block;width:16px;height:3px;border-radius:1px;margin-top:2px}
+.edpalpop{position:absolute;top:34px;left:0;z-index:20;display:grid;grid-template-columns:repeat(4,20px);gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 4px 16px rgba(8,20,47,.12)}
+
+/* Markdown and text: a page on the desk */
+.edmd{flex:1;min-height:0;display:flex;flex-direction:column}
+.edpage{flex:1;min-height:0;overflow:auto;padding:24px}
+.edprose{max-width:820px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);min-height:100%;padding:48px 64px;box-shadow:0 1px 2px rgba(8,20,47,.04)}
+.edprose .ProseMirror{outline:0;min-height:60vh;font-size:15px;line-height:1.6;color:var(--ink)}
+.edprose .ProseMirror>*:first-child{margin-top:0}
+.edprose h1{font-size:28px;line-height:1.25;margin:28px 0 12px}
+.edprose h2{font-size:22px;line-height:1.3;margin:24px 0 10px}
+.edprose h3{font-size:18px;line-height:1.35;margin:20px 0 8px}
+.edprose p{margin:0 0 12px}
+.edprose ul,.edprose ol{padding-left:24px;margin:0 0 12px}
+.edprose blockquote{margin:0 0 12px;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}
+.edprose code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;background:var(--sunk);border-radius:4px;padding:1px 4px}
+.edprose pre{background:var(--sunk);border:1px solid var(--line-2);border-radius:var(--r);padding:12px 14px;overflow-x:auto}
+.edprose pre code{background:none;padding:0}
+.edprose a{color:#0070b8;text-decoration:underline}
+.edprose hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.edpage.plain{padding:0;display:flex}
+.edcode{flex:1;min-height:0;display:flex;background:var(--surface)}
+.edcode .cm-editor{flex:1;min-height:0;font-size:13px}
+.edcode .cm-editor.cm-focused{outline:0}
+.edcode .cm-scroller{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.55}
+.edcode .cm-gutters{background:var(--sunk);border-right:1px solid var(--line-2);color:var(--faint)}
+
+.edtool{width:auto;margin-left:4px}

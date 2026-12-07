@@ -1,0 +1,25 @@
+/* The UI kit demo page only (development, #/uikit). Not part of the app's stylesheet. */
+body{overflow:auto}
+.vkdemo{max-width:1280px;margin:0 auto;padding:0 0 120px;background:var(--bg);min-height:100%}
+.vkhead{display:flex;align-items:center;gap:12px;padding:20px 24px 8px}
+.vkrole{display:flex;align-items:center;gap:6px;font-size:13px}
+.vklast{font-size:12px;font-weight:500;color:var(--muted);min-width:220px;text-align:right}
+.vksec{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0}
+.vkcap{padding:10px 24px 0;font-size:12px;font-weight:500;color:var(--faint)}
+.vkcrb{display:flex;align-items:center;gap:6px;font-size:15px;min-width:0}
+.vkcrb button{color:var(--muted);font-weight:500}
+.vkcrb b{font-weight:600}
+.vkline{display:flex;align-items:center;gap:10px;height:44px;padding:0 24px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:13px}
+.vkbody{display:flex;min-height:60px}
+.vkpad{padding:16px 24px;font-size:13px}
+.vktable{width:100%;border-collapse:collapse;flex:1;table-layout:fixed}
+.vktable td:nth-child(3){overflow:hidden}
+.vktable td{height:48px;padding:0 12px;border-bottom:1px solid var(--line-2)}
+.vktable td:first-child{padding-left:24px}.vktable td:last-child{padding-right:24px}
+.vktable tr:hover td{background:var(--hover)}
+.vktable tr.sel td{background:var(--sel)}
+.vktable tr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.vknm{display:flex;align-items:center;gap:10px;min-width:0}
+.vknm .ell{font-weight:500}
+.vkside{width:320px;border-left:1px solid var(--line);padding:16px 20px}
+@media (max-width:760px){.vktable td:nth-child(n+4){display:none}.vkhead{flex-wrap:wrap}.vklast{text-align:left}}
